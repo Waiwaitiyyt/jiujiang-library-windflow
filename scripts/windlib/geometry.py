@@ -179,6 +179,35 @@ def extrude(poly, h, z0=0.0):
     return tris
 
 
+def building_solid(b):
+    """h is the top elevation above grade. A deck has z0 > 0.
+
+    For the library, split the terrace with two links from the west
+    facade (vertices 0,1) to the upper roof's west edge (-1,0).
+    Both rings are CCW. Remove the shared caps so no internal faces remain.
+    """
+    base = clean_ring(b["xy"])
+    h, z = b["h"], b.get("z0", 0)
+    if not 0 <= z < h:
+        raise ValueError("invalid elevations for " + b["id"])
+    if "upper" not in b:
+        return extrude(base, h-z, z), abs(signed_area(base)) * (h-z)
+    upper = clean_ring(b["upper"])
+    ledge = b["shoulder"]
+    if not z < ledge < h or not all(point_in_polygon(p, base) for p in upper):
+        raise ValueError("invalid stepped building " + b["id"])
+    west = base[:2] + [upper[0], upper[-1]]
+    rest = base[1:] + [base[0]] + upper[::-1]
+    tris = [t for t in extrude(base, ledge-z, z) + extrude(upper, h-ledge, ledge)
+            if not all(p[2] == ledge for p in t)]
+    for ring in (west, rest):
+        if signed_area(ring) <= 0 or self_intersections(ring):
+            raise ValueError("invalid terrace split " + b["id"])
+        for tri in triangulate(ring):
+            tris.append(tuple((*ring[i], ledge) for i in tri))
+    return tris, signed_area(base)*(ledge-z) + signed_area(upper)*(h-ledge)
+
+
 def _sub(a, b):
     return (a[0] - b[0], a[1] - b[1], a[2] - b[2])
 
@@ -263,7 +292,7 @@ def resolve_buildings(site, variant):
     return blds
 
 
-def check_site(site, mm_guard=(1.0, 5000.0)):
+def check_site(site, mm_guard=(1.0, 5000.0), pair_limit=None):
     """All 2-D/3-D checks required by task book 3.2. Returns a report dict."""
     rep = {"buildings": [], "pairs": [], "patches": [], "bbox": None, "errors": [], "warnings": []}
     blds = [dict(b, xy=clean_ring(b["xy"])) for b in site["buildings"]]
@@ -276,9 +305,8 @@ def check_site(site, mm_guard=(1.0, 5000.0)):
         A = signed_area(poly)
         dup = duplicate_vertices(poly)
         si = self_intersections(poly)
-        tris = extrude(poly, float(b["h"]))
+        tris, expect_vol = building_solid(b)
         mc = mesh_checks(tris)
-        expect_vol = abs(A) * float(b["h"])
         r = {"id": b["id"], "group": b["group"], "h_m": b["h"], "n_vertices": len(poly),
              "area_m2": round(abs(A), 3), "input_winding": "CCW" if A > 0 else "CW",
              "duplicate_vertices": dup, "self_intersections": si, **mc,
@@ -299,11 +327,17 @@ def check_site(site, mm_guard=(1.0, 5000.0)):
         xs += [p[0] for p in poly]
         ys += [p[1] for p in poly]
         zs.append(float(b["h"]))
+    bounds = [(min(x), max(x), min(y), max(y)) for x, y in (zip(*b["xy"]) for b in blds)]
     for i in range(len(blds)):
         for j in range(i + 1, len(blds)):
             a, b = blds[i], blds[j]
-            ov = polygons_overlap(a["xy"], b["xy"])
-            gap = 0.0 if ov else polygon_gap(a["xy"], b["xy"])
+            if pair_limit is not None:
+                l, r, d, u = bounds[i]
+                L, R, D, U = bounds[j]
+                if max(l-R, L-r, d-U, D-u) > pair_limit:
+                    continue  # separated bounding boxes prove no collision
+            gap = polygon_gap(a["xy"], b["xy"])
+            ov = gap == 0
             rep["pairs"].append({"a": a["id"], "b": b["id"], "overlap": ov, "min_gap_m": round(gap, 3)})
             if ov:
                 rep["errors"].append("%s and %s interpenetrate" % (a["id"], b["id"]))

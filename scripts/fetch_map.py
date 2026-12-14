@@ -83,7 +83,7 @@ def fetch_osm(half_m):
 
 
 def fetch_imagery(src, z, half_m):
-    from PIL import Image
+    from PIL import Image, features
     lat, lon = CENTRE
     dlat = half_m / 111320.0
     dlon = half_m / (111320.0 * math.cos(math.radians(lat)))
@@ -100,12 +100,15 @@ def fetch_imagery(src, z, half_m):
             if not os.path.exists(cp):
                 with open(cp, "wb") as f:
                     f.write(get(tile_url(src, tx, ty, z)))
-    # bundled Pillow lacks a JPEG decoder -> convert with GDI+ via PowerShell
-    subprocess.run(["pwsh", "-NoProfile", "-File", path("scripts", "jpg_to_png.ps1"), "-Dir", cache], check=True)
+    # Only STAR's bundled Pillow needs the Windows GDI+ fallback.
+    ext = "jpg" if features.check("jpg") else "png"
+    if ext == "png":
+        subprocess.run(["powershell", "-NoProfile", "-File", path("scripts", "jpg_to_png.ps1"), "-Dir", cache], check=True)
     for ty in range(ty0, ty1 + 1):
         for tx in range(tx0, tx1 + 1):
-            cp = os.path.join(cache, "%d_%d.png" % (tx, ty))
-            img.paste(Image.open(cp).convert("RGB"), ((tx - tx0) * 256, (ty - ty0) * 256))
+            cp = os.path.join(cache, "%d_%d.%s" % (tx, ty, ext))
+            with Image.open(cp) as tile:
+                img.paste(tile.convert("RGB"), ((tx - tx0) * 256, (ty - ty0) * 256))
     out = path("input", "fetched", "%s_z%d.png" % (src, z))
     img.save(out)
     west, north = tile_to_lonlat(tx0, ty0, z)

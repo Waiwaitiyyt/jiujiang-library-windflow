@@ -1,5 +1,5 @@
 {
-  "_comment": "Inputs for the G1 site model (scripts/build_g1.py). Every manual decision is listed here with its evidence.",
+  "_comment": "Frozen b8d38e5 candidate selection and ID assignment. The final G1 model uses the corrections, heights, patches and evidence in g1_review.json.",
   "library_osm_way": "264303343",
   "road_name": "庐山南路",
   "road_fit_half_length_m": 300,

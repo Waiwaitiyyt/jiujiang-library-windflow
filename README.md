@@ -3,15 +3,38 @@
 当前阶段：**PREPARE_ONLY**。本目录不提交作业、不启动求解器、不占用许可、不生成生产网格。
 任务书原文：`input/raw/Jiujiang_Wind_CFD_taskbook_v1.0.md`（只读）。本轮汇报：`PREP_REPORT.md`。
 
-## 快速重建与验证
+## G1 街区复核
 
-解释器：本机没有系统 Python，使用 STAR-CCM+ 19.02 自带的 Python 3.10（含 numpy、matplotlib）。任何 Python ≥ 3.8 都能运行；没有 matplotlib 时只会跳过预览图。
+从项目目录直接打开 [交互地图](geometry/g1_view.html)。三维视图支持旋转和楼栋点选，平面视图支持拖动，截图叠合读取原路径的 `input/raw/site.webp`。本地保留原范围的 z19 影像时，叠合视图还能勾选高清底图。高度情景切换只改变显示。详见 [复核报告](geometry/g1_report.md) 和 [基准 STL](geometry/stl/G1_BASE.stl)。
+
+[本轮三维总览快照](geometry/g1_overview.png) 中，橙色为图书馆，深青色为中基学府，蓝紫色为对面遮挡组，黄色为地面样区。快照不随重建更新。
+
+G1 从九江市图书馆原 OSM 形心起算，局部 +x 的真方位角约 93.82°。图书馆含退台，桥面和门楣下方留空。用 `windlib.geometry.building_solid` 读取分层实体。直接把所有轮廓从地面拉到 h 会封闭通道。楼高及开口仍需现场核实，当前算例和探针导出继续使用 G0。
+
+在仓库根目录使用 Python 3.8 及以上版本。离线重导出仅依赖标准库。
 
 ```powershell
-$py = 'C:\Program Files\Siemens\19.02.013\STAR-CCM+19.02.013\star\lib\python\python.exe'
-cd D:\wind_study
+python -B scripts/build_g1.py --from-site
+python -B scripts/verify.py
+```
+
+从原始地图重建时，将 [江西省 CMAB 包](https://ndownloader.figshare.com/files/53795066) 保存为 `input/fetched/cache/cmab/jiangxi.zip`，按报告核对 SHA256。保留仓库中的 OSM 版本。原候选筛选参数在 `config/g1_inputs.json`，修订和证据在 `config/g1_review.json`，最终模型为 `config/site_g1.json`。源数据变化后需要重新对应空间排序生成的旧 ID。
+
+```powershell
+python -B scripts/extract_cmab.py
+python -B scripts/build_g1.py
+```
+
+用于比对的 Google 影像不随仓库分发。如需在本地核对，可用带 Pillow 的 Python 执行 `python -B scripts/fetch_map.py --skip-osm --source google --zoom 19 --half-size-m 400`。在线影像版本可能变化，重新下载前请保留本地底图和坐标文件。
+
+## G0 快速重建与验证
+
+原始 G0 使用 STAR-CCM+ 19.02 自带的 Python 3.10（含 numpy、matplotlib）。本次 G1 复核使用 Python 3.14.9。G0 缺少 matplotlib 时会跳过预览图。
+
+```powershell
+$py = 'python'
 & $py -B scripts\build.py      # 离线构建：重新生成 geometry/ cases/ reports/ input/sources.csv
-& $py -B scripts\verify.py     # 只读验证：51 项单元测试、几何、消融配对、哈希比对、PREPARE_ONLY 约束
+& $py -B scripts\verify.py     # 只读验证，包括 G1 单元测试、几何、消融配对、哈希和 PREPARE_ONLY 约束
 ```
 
 从空目录重建：只需 `config/`、`scripts/`、`tests/`、`templates/`、`jobs/` 和 `input/raw/`，再运行 `build.py`，其余文件都会重新生成。重复运行结果逐字节一致（已验证）。`build.py` 从不写 `results/`；示例算例目录里只要出现非生成文件（如 .sim 或日志），就整体跳过，不覆盖。
@@ -31,7 +54,7 @@ cd D:\wind_study
 | `jobs/` | 本机和 Setonix 作业模板（缺省即退出）、资源申请草案 |
 | `reports/` | 环境清单、资源估算、ABL 自检、消融检查、验收清单、构建日志和哈希清单 |
 
-## 约定
+## G0 约定
 
 - 单位 SI，文本 UTF-8，路径为相对路径，对象 ID 固定（LIB、T1–T3、S1）。
 - 局部坐标：原点在截图像素 (911,627)，x 沿道路指向画面右上，y 垂直道路指向运动场，z 向上。**x 轴真方位角 β 未标定**，所以算例名只用相对角 `REL_m060 … REL_p180`（δ = θ − β），图上不画北针。

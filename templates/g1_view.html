@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>九江市图书馆 · 街区模型 G1</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#193641;font:14px/1.6 "Microsoft YaHei",sans-serif;background:#edf1ee}
+header,nav,aside,footer,section{display:flex;align-items:center;gap:14px}
+header{background:#112e38;color:white;padding:15px 22px;justify-content:space-between}
+b{font-weight:600}h1{font-size:19px;margin:0;letter-spacing:1px}small{font:12px/1.6 Consolas,monospace;letter-spacing:1px;color:#93c8c8}
+button,select{background:#fff;color:inherit;font:inherit;border:1px solid #cfdbdc;border-radius:6px;padding:6px 12px;cursor:pointer}
+button:hover{background:#e6f6f3}nav{gap:3px;color:#d4e8ec;background:#23454e;border-radius:8px;padding:3px}
+nav button{background:none;border:0;color:inherit}nav button:hover{background:#375e69}nav .on{background:white;color:#123940}
+main{height:100dvh;display:flex;flex-direction:column}section{background:white;flex-wrap:wrap;padding:10px 22px;gap:12px}
+label{cursor:pointer}input{accent-color:#136960;vertical-align:middle}
+#plan{position:relative;flex:1;min-height:260px;overflow:hidden}canvas{position:absolute;inset:0;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}aside{position:absolute;top:18px;left:18px;background:#ffffffef;border:1px solid #d7e1df;padding:16px;width:245px;align-items:stretch;flex-direction:column;gap:8px;border-radius:10px;box-shadow:0 5px 18px #20363e12}
+aside select{max-width:100%;font-weight:bold}#value{font-size:24px;line-height:1.2}#desc,#range,footer{color:#50696d;font-size:12px}#desc{overflow-wrap:anywhere}
+#key{position:absolute;bottom:16px;left:18px;display:flex;flex-wrap:wrap;gap:12px;padding:9px 13px;background:#ffffffed;border-radius:7px;font-size:12px;pointer-events:none}
+i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+footer{justify-content:space-between;padding:8px 20px;background:white}#plus{margin-left:auto}
+@media(max-width:800px){header,section,footer{padding:8px;gap:5px}h1{font-size:15px}small,footer span,#desc,#key{display:none}button,select{font-size:12px;padding:5px 7px}aside{top:auto;bottom:6px;left:6px;right:6px;padding:6px;width:auto;display:grid;grid-template-columns:1fr auto;gap:3px}#range{grid-column:1/3}#value{font-size:18px}section{font-size:12px}nav{flex-shrink:0}}
+</style>
+<main>
+<header><div><h1>九江市图书馆 · 街区模型</h1><small>JIUJIANG &nbsp; / &nbsp; G1 &nbsp; · &nbsp; PREPARE ONLY</small></div>
+<nav><button class="on">三维</button><button>平面</button><button>截图叠合</button></nav></header>
+<section>
+<select id="height" aria-label="高度情景"><option value="height_base">基准高度</option><option value="height_low">低值情景</option><option value="height_high">高值情景</option></select>
+<label><input type="checkbox" id="names" checked> 地标</label>
+<label><input type="checkbox" id="samples" checked> 样区</label>
+<label><input type="checkbox" id="arrows"> 观察箭头</label>
+<label id="hdLabel" hidden><input type="checkbox" id="hd"> 高清底图</label>
+<button id="plus" aria-label="放大">＋</button><button id="minus" aria-label="缩小">−</button>
+<button id="turn">旋转 45°</button><button id="all">全域</button><button id="home">复位</button>
+</section>
+<div id="plan"><canvas id="map" aria-label="街区模型，点选建筑查看估算依据"></canvas>
+<aside><select id="pick" aria-label="选择建筑"></select><b id="value"></b><div id="range"></div><div id="desc"></div></aside>
+<div id="key"></div></div>
+<footer><span id="hint"></span><div>估算几何 · 非测绘成果 &nbsp; | &nbsp; CMAB · © OpenStreetMap contributors · Google Earth</div></footer>
+</main>
+<script>
+"use strict";
+const data=__G1_DATA__;
+const $=id=>document.getElementById(id), cv=$('map'), ctx=cv.getContext('2d'), bs=data.buildings;
+const palette={library:'#d76338', towers:'#137575', opposite:'#6376b5', bridge:'#b18940',context:'#a8b8ba'};
+const labels={library:'图书馆',towers:'中基学府',opposite:'对面遮挡组',bridge:'天桥',context:'周边建筑'};
+$('key').innerHTML=Object.keys(labels).map(k=>'<span><i style="background:'+palette[k]+'"></i>'+labels[k]+'</span>').join('');
+bs.forEach((b,i)=>$('pick').add(new Option((b.name||labels[b.group])+' · '+b.id,i)));
+let mode=0, angle, tilt, zoom, cx,cy, drag, frame, hit, S, W,H, ox,oy, ca,sa,ct,st, ratio;
+const shot=new Image(), layer=document.createElement('canvas'), ink=layer.getContext('2d');
+shot.onload=queue; shot.onerror=queue; shot.src='../input/raw/site.webp';
+const satellite=new Image();
+function hasHD(){return satellite.naturalWidth===3584 && satellite.naturalHeight===3328}
+satellite.onload=()=>{if(mode===2&&hasHD())$('hdLabel').hidden=false;queue()};
+satellite.src='../input/fetched/google_z19.png';
+function queue(){if(!frame)frame=requestAnimationFrame(render)}
+function reset(full=false){
+ angle=mode?0:.47; tilt=mode?Math.PI/2:.96; zoom=full ? .47 : 1;
+ cx=full?80:16;cy=full?-8:40;queue()
+}
+function project([x,y,z=0]){
+ x-=cx;y-=cy;
+ let u=ca*x-sa*y,v=sa*x+ca*y;
+ return [ox+u*S,oy-(v*st+z*ct)*S,v*ct-z*st]
+}
+function path(points){
+ ctx.beginPath();points.forEach((p,i)=>{let [x,y]=project(p);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath()
+}
+function fill(p,col,stroke){path(p);ctx.fillStyle=col;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}}
+function line(a,b,color,width=1){
+ ctx.beginPath();ctx.moveTo(...a.slice(0,2));ctx.lineTo(...b.slice(0,2));ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();ctx.lineWidth=1
+}
+function text(p,str,color='#1d4147'){
+ ctx.font='bold '+Math.round(12*ratio)+'px Microsoft YaHei, sans-serif';ctx.textAlign='center';
+ ctx.lineWidth=3*ratio;ctx.strokeStyle='#fffffff0';ctx.strokeText(str,p[0],p[1]);ctx.lineWidth=1;
+ ctx.fillStyle=color;ctx.fillText(str,p[0],p[1])
+}
+function ground(){
+ ctx.fillStyle=mode===2?'#24383f':'#ecf0eb';ctx.fillRect(0,0,W,H);
+ if(mode===2){
+  if($('hd').checked && hasHD()){
+   const {origin_px:[u,v],m_per_px_enu:[dx,dy]}=data.imagery;
+   ctx.save();ctx.translate(...project([0,0]).slice(0,2));
+   ctx.rotate((90-data.axis_x_azimuth_deg_true)*Math.PI/180);ctx.scale(S*dx,S*dy);
+   ctx.drawImage(satellite,-u,-v);ctx.restore()
+  }else if(shot.naturalWidth){
+   const {gain:[a,b],shift:[x,y]}=data.registration;
+   ctx.save();ctx.setTransform(S*a,-S*b,S*b,S*a,...project([x,y]).slice(0,2));ctx.drawImage(shot,0,0);ctx.restore()
+  }else if(shot.complete)text([W/2,H/2],'请将页面放回 geometry 目录以读取原截图');
+  return
+ }
+ for(let v=-850;v<=850;v+=50){
+  line(project([v,-900]),project([v,900]),'#dce3de');
+  line(project([-900,v]),project([900,v]),'#dce3de')
+ }
+ for(let f of data.map_features){
+  fill(f.xy,{road:'#c7cfcd',water:'#a4d4e2',pitch:'#9fbea4',track:'#dfa78e',court:'#91b6ce'}[f.kind],'#ffffff')
+  if(f.kind==='pitch'){
+   line(project([-92,128.5]),project([-59,189.5]),'#eff5e9');
+   path(Array.from({length:48},(_,i)=>[-75.5+9*Math.cos(i*Math.PI/24),159+9*Math.sin(i*Math.PI/24)]));
+   ctx.strokeStyle='#eff5e9';ctx.stroke()
+  }
+ }
+ ctx.setLineDash([9*ratio,5*ratio]);let y=data.road_centreline_y_m;
+ line(project([-360,y]),project([360,y]),'#ffffff',ratio*1.7);ctx.setLineDash([]);
+ if(!mode)for(let b of bs)if(!b.z0){
+  ctx.save();ctx.shadowColor='#27374446';ctx.shadowBlur=4*ratio;ctx.shadowOffsetX=3*ratio;ctx.shadowOffsetY=5*ratio;
+  fill(b.xy,'#cbd2ce');ctx.restore()
+ }
+}
+// Orthographic depth buffer. The triangles are the same ones exported to STL.
+function buildings(){
+ const depth=new Float32Array(W*H).fill(Infinity), pixels=ink.createImageData(W,H), img=pixels.data;
+ hit=new Uint16Array(W*H);
+ for(let i=0;i<bs.length;i++){
+  const b=bs[i];
+  const col=palette[b.group].slice(1).match(/../g).map(x=>parseInt(x,16));
+  const top=b[$('height').value], selected=i===+$('pick').value;
+  const vertex=([x,y,z])=>project([x,y,z===b.h?top:z]);
+  for(const tri of data.triangles[i]){
+   let [[x,y,d],[u,v,e],[l,m,f]]=tri.map(vertex);
+   let xmin=Math.max(0,Math.floor(Math.min(x,u,l))),xmax=Math.min(W-1,Math.ceil(Math.max(x,u,l)));
+   let ymin=Math.max(0,Math.floor(Math.min(y,v,m))),ymax=Math.min(H-1,Math.ceil(Math.max(y,v,m)));
+   if(xmax<xmin||ymax<ymin)continue;
+   u-=x;v-=y;l-=x;m-=y;e-=d;f-=d;
+   let det=u*m-v*l;if(det>=-1e-6)continue;
+   let nx=(v*f-m*e)/S,ny=(l*e-u*f)/S,nz=det/(S*S);
+   let light=mode?1:.78+.4*(.68*nx+.25*ny-.67*nz)/Math.hypot(nx,ny,nz);
+   let [r,g,blue]=col.map(c=>c*light+(selected?9:0)+(!mode&&nz<-.01?11:0));
+   for(let j=ymin;j<=ymax;j++)for(let k=xmin;k<=xmax;k++){
+    let a=((k-x)*m-(j-y)*l)/det,q=((j-y)*u-(k-x)*v)/det;
+    if(a< -1e-6||q< -1e-6||a+q>1.000001)continue;
+    let n=j*W+k,z=d+a*e+q*f;
+    if(z>=depth[n])continue;
+    depth[n]=z;hit[n]=i+1;
+    img[4*n]=r;img[4*n+1]=g;img[4*n+2]=blue;img[4*n+3]=mode===2?52:255
+   }
+  }
+ }
+ ink.putImageData(pixels,0,0);ctx.drawImage(layer,0,0);
+ if(mode)bs.forEach((b,i)=>{
+   path(b.xy);ctx.strokeStyle=mode===2?(b.group==='context'?'#d2faff':'#ffcb56'):'#546e77';
+   ctx.lineWidth=(i===+$('pick').value?2.5:1)*ratio;ctx.stroke();ctx.lineWidth=1
+ })
+}
+function render(){
+ frame=0;const mob=innerWidth<=800;
+ ratio=Math.min(2,devicePixelRatio,Math.sqrt(4200000/($('plan').clientWidth*$('plan').clientHeight||1)));
+ let rect=$('plan').getBoundingClientRect();
+ W=cv.width=layer.width=Math.round(rect.width*ratio);H=cv.height=layer.height=Math.round(rect.height*ratio);
+ cv.style.width=rect.width+'px';cv.style.height=rect.height+'px';
+ ca=Math.cos(angle);sa=Math.sin(angle);ct=Math.cos(tilt);st=Math.sin(tilt);
+ let margin=mob?0:230*ratio;ox=(W+margin)/2;oy=(H-(mob?70:0)*ratio)/2+(mode?0:15*ratio);
+ S=zoom*Math.min((W-margin)/500,(H-(mob?70:0)*ratio)/(mode?470:405));
+ ground();
+ if(mode)buildings();
+ if($('samples').checked)for(const [id,[x,X,y,Y]] of Object.entries(data.patches_xy_minmax)){
+  fill([[x,y],[X,y],[X,Y],[x,Y]],'#ffc0399c','#b36b00');
+  if(mode&&S>ratio*1.1)text(project([(x+X)/2,Y+2]),id,'#8c5003')
+ }
+ if(!mode)buildings();
+ if($('arrows').checked)for(const [start,end] of data.arrow_segments_xy){
+  let a=project(start),b=project(end);line(a,b,'#bc3b34',3*ratio);
+  let alpha=Math.atan2(a[1]-b[1],a[0]-b[0]);
+  for(let t of [-.48,.48])line(b,[b[0]+13*ratio*Math.cos(alpha+t),b[1]+13*ratio*Math.sin(alpha+t)],'#bc3b34',3*ratio)
+ }
+ const chosen=bs[+$('pick').value];
+ if($('names').checked){
+  for(const [x,y,z,n] of [[-90,184,0,'一中运动场'],[97,121,16,'晨光中学'],[197,26,18,'中医院'],[-121,57,0,'庐山南路'],[76,230,22,'九江一中'],[-249,183,0,'信华游泳池']]){
+   if(S/ratio>1||!mob)text(project([x,y,z]),n)
+  }
+  if(chosen.id!=='LIB')text(project([0,5,bs[0][$('height').value]]),'图书馆');
+  if(chosen.group!=='towers')text(project([101,-42,bs.find(b=>b.id==='T11517')[$('height').value]]),'中基学府')
+ }
+ let p=chosen.upper||chosen.xy;
+ let center=p.reduce(([a,b],[x,y])=>[a+x/p.length,b+y/p.length],[0,0]);
+ let [x,y]=project([...center,chosen[$('height').value]]);
+ ctx.beginPath();ctx.arc(x,y,5*ratio,0,Math.PI*2);ctx.fillStyle='#ee702c';ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=2*ratio;ctx.stroke();ctx.lineWidth=1;
+ text([x,y-10*ratio],(chosen.name||chosen.id)+'  '+chosen[$('height').value]+' m','#853e1b');
+ let t=data.axis_x_azimuth_deg_true*Math.PI/180+angle;
+ let nx=Math.cos(t),ny=-Math.sin(t)*st,n=Math.hypot(nx,ny);
+ let origin=[W-46*ratio,74*ratio],tip=[origin[0]+30*ratio*nx/n,origin[1]+30*ratio*ny/n];
+ line(origin,tip,'#16343d',2*ratio);text([tip[0]+12*ratio*nx/n,tip[1]+12*ratio*ny/n],'N');
+ let dist=[5,10,20,50,100,200,500].filter(v=>v*S<=130*ratio).pop()||5;
+ let sx=W-24*ratio,sy=H-(mob?92:26)*ratio;
+ line([sx-dist*S,sy],[sx,sy],'#173840',3*ratio);text([sx-dist*S/2,sy-6*ratio],dist+' m');
+ $('value').textContent=chosen[$('height').value]+' m';
+ $('range').textContent='顶标高范围 '+chosen.height_low+' – '+chosen.height_high+' m'+(chosen.z0?' · 净空 '+chosen.z0+' m':chosen.upper?' · 主屋面 '+chosen.shoulder+' m':'');
+ $('desc').textContent=chosen.h_src+' · '+chosen.source;
+ $('hint').textContent=(mode===2?'原截图配准 · 屋面与墙脚可有视差':mode?'拖动平移 · 点击建筑查看依据':'拖动旋转 · Shift 拖动平移 · 平面查看样区编号')+' · 滚轮缩放'
+}
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,angle,tilt,cx,cy,pan:mode||e.shiftKey}};
+cv.onpointermove=e=>{
+ if(!drag)return;
+ let dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ if(drag.pan){cx=drag.cx+(-ca*dx+sa*dy/st)*ratio/S;cy=drag.cy+(sa*dx+ca*dy/st)*ratio/S}
+ else {angle=drag.angle+dx*.007;tilt=Math.max(.23,Math.min(1.53,drag.tilt+dy*.005))}
+ queue()
+};
+cv.onpointercancel=()=>drag=null;
+cv.onpointerup=e=>{
+ if(drag&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<4){
+  let id=hit[Math.floor(e.offsetY*ratio)*W+Math.floor(e.offsetX*ratio)];
+  if(id){$('pick').value=id-1;queue()}
+ }
+ drag=null
+};
+function scale(f){zoom=Math.max(.3,Math.min(7,zoom*f));queue()}
+cv.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.0015))};
+$('plus').onclick=()=>scale(1.25);$('minus').onclick=()=>scale(.8);
+$('turn').onclick=()=>{angle+=Math.PI/4;queue()};
+$('all').onclick=()=>reset(true);$('home').onclick=()=>reset();
+document.querySelectorAll('nav button').forEach((el,i)=>el.onclick=()=>{
+ document.querySelector('nav .on').classList.remove('on');el.classList.add('on');
+ mode=i;$('turn').disabled=!!mode;$('hdLabel').hidden=mode!==2||!hasHD();reset()
+});
+$('pick').onchange=()=>{
+ let p=bs[+$('pick').value].xy;
+ [cx,cy]=p.reduce(([a,b],[x,y])=>[a+x/p.length,b+y/p.length],[0,0]);queue()
+};
+for(const el of document.querySelectorAll('section input,section select'))el.onchange=queue;
+window.onresize=queue;reset();
+</script></html>

@@ -24,6 +24,10 @@ from windlib.cases import expand, check_pairs       # noqa: E402
 def sha256(p):
     h = hashlib.sha256()
     with open(p, "rb") as f:
+        # build.py writes LF. Windows Git may check these text artifacts out
+        # with CRLF. Compare their build representation, never alter binaries.
+        if p.endswith((".csv", ".md", ".json", ".properties", ".txt", ".stl")):
+            return hashlib.sha256(f.read().replace(b"\r\n", b"\n")).hexdigest()
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()

@@ -26,7 +26,9 @@ def patch_points(rect, spacing):
 
 
 def inside_solid(x, y, z, buildings):
-    return any(z < float(b["h"]) and point_in_polygon((x, y), b["xy"]) for b in buildings)
+    return any(b.get("z0", 0) <= z < float(b["h"]) and
+               point_in_polygon((x, y), b["upper"] if z >= b.get("shoulder", float("inf")) else b["xy"])
+               for b in buildings)
 
 
 def common_valid(points_xyz, building_sets):
