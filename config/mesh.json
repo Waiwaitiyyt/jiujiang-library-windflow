@@ -1,0 +1,26 @@
+{
+  "_comment": "Domain and mesh design targets (task book 5). Boxes are in the LOCAL frame [x0,x1,y0,y1,z0,z1] (m), nested fine -> coarse, and stay fixed for every case (also when buildings are removed).",
+  "domain": {
+    "H_rule": "max height_high over all explicit buildings in the comparison set (site_meta.json)",
+    "upstream_H": 5, "downstream_H": 15, "lateral_H": 5, "top_H": 5,
+    "blockage_max": 0.03,
+    "single_box_for_all_directions": true
+  },
+  "zones": [
+    {"id": "Z3_local",  "box": [-45, 90, -35, 95, 0, 8],       "dx_range": [0.25, 0.75], "purpose": "library corners, LIB-tower passages, near-ground street section"},
+    {"id": "Z2_focus",  "box": [-95, 100, -70, 185, 0, 20],    "dx_range": [0.75, 1.5],  "purpose": "all sampling patches incl. F_centre, road, library front/back"},
+    {"id": "Z1_block",  "box": [-160, 270, -210, 300, 0, 140], "dx_range": [2.0, 5.0],   "purpose": "surrounding buildings up to ~1.5 x tallest roof"},
+    {"id": "Z0_far",    "box": null,                           "dx_range": [12.0, 25.0], "purpose": "far field, graded"}
+  ],
+  "levels": {"M_coarse": 1.5, "M_medium": 1.0, "M_fine": 0.6666667},
+  "near_wall": {
+    "prism_layers_range": [5, 10],
+    "growth_ratio_range": [1.15, 1.25],
+    "near_ground_dz_max_m": 0.6,
+    "rule": "1.5 m sampling height at or above the 3rd cell centre (dz <= 0.6 m if uniform); first-cell height must also satisfy the rough wall-function limit (see roughness.json known_conflict)"
+  },
+  "passage_min_cells": 10,
+  "transition_factor_range": [1.2, 1.6],
+  "quality_checks": ["negative volumes", "bad faces", "closure", "non-orthogonality", "skewness", "collapsed prism layers"],
+  "discretisation": "second order (or higher) for U and p in final runs; any first-order start-up recorded separately"
+}

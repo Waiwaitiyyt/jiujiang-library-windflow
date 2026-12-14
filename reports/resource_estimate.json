@@ -1,0 +1,496 @@
+{
+  "_note": "Design-stage ESTIMATE from N ~ sum(V_i / dx_i^3) over nested refinement boxes. Not a mesh. Memory and run time are 'TBD by pilot' (no RANS history for this backend on this machine).",
+  "H_m": 93.6,
+  "H_rule": "max height_high over all explicit buildings in the comparison set (site_meta.json)",
+  "domain_std": {
+    "L_m": 2135.941,
+    "W_m": 1199.941,
+    "Ht_m": 561.6,
+    "volume_m3": 1439382223,
+    "worst_blockage_any_direction": 0.021,
+    "worst_blockage_delta_deg": 50,
+    "blockage_limit": 0.03
+  },
+  "domain_x1p5": {
+    "L_m": 3071.941,
+    "W_m": 1667.941,
+    "Ht_m": 795.6,
+    "volume_m3": 4076507553
+  },
+  "domain_placement_by_delta": {
+    "-60": {
+      "s": [
+        -664.4493278957615,
+        1471.4914785209562
+      ],
+      "n": [
+        -548.1104759702268,
+        651.830330446491
+      ],
+      "z": [
+        0.0,
+        561.6
+      ],
+      "corners_local_xy": [
+        [
+          -142.453,
+          849.485
+        ],
+        [
+          -1210.423,
+          -1000.294
+        ],
+        [
+          -171.244,
+          -1600.264
+        ],
+        [
+          896.726,
+          249.515
+        ]
+      ],
+      "flow_vector_local": [
+        -0.5,
+        -0.866,
+        0.0
+      ],
+      "flow_heading_local_deg": -120.0,
+      "downstream_clearance_m": 1404.961,
+      "lateral_clearance_m": [
+        504.568,
+        504.568
+      ],
+      "L": 2135.940806416718,
+      "W": 1199.9408064167178,
+      "Ht": 561.6
+    },
+    "-30": {
+      "s": [
+        -677.2602170282169,
+        1458.680589388501
+      ],
+      "n": [
+        -568.9117461594489,
+        631.029060257269
+      ],
+      "z": [
+        0.0,
+        561.6
+      ],
+      "corners_local_xy": [
+        [
+          302.069,
+          831.322
+        ],
+        [
+          -1547.71,
+          -236.648
+        ],
+        [
+          -947.74,
+          -1275.827
+        ],
+        [
+          902.039,
+          -207.857
+        ]
+      ],
+      "flow_vector_local": [
+        -0.866,
+        -0.5,
+        0.0
+      ],
+      "flow_heading_local_deg": -150.0,
+      "downstream_clearance_m": 1415.138,
+      "lateral_clearance_m": [
+        485.962,
+        485.962
+      ],
+      "L": 2135.940806416718,
+      "W": 1199.9408064167178,
+      "Ht": 561.6
+    },
+    "0": {
+      "s": [
+        -636.0,
+        1499.9408064167178
+      ],
+      "n": [
+        -611.4704032083589,
+        588.4704032083589
+      ],
+      "z": [
+        0.0,
+        561.6
+      ],
+      "corners_local_xy": [
+        [
+          636.0,
+          611.47
+        ],
+        [
+          -1499.941,
+          611.47
+        ],
+        [
+          -1499.941,
+          -588.47
+        ],
+        [
+          636.0,
+          -588.47
+        ]
+      ],
+      "flow_vector_local": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "flow_heading_local_deg": 180.0,
+      "downstream_clearance_m": 1462.941,
+      "lateral_clearance_m": [
+        480.47,
+        480.47
+      ],
+      "L": 2135.940806416718,
+      "W": 1199.9408064167178,
+      "Ht": 561.6
+    },
+    "30": {
+      "s": [
+        -615.2627944162882,
+        1520.6780120004296
+      ],
+      "n": [
+        -664.9296953518799,
+        535.0111110648379
+      ],
+      "z": [
+        0.0,
+        561.6
+      ],
+      "corners_local_xy": [
+        [
+          865.298,
+          268.215
+        ],
+        [
+          -984.481,
+          1336.185
+        ],
+        [
+          -1584.451,
+          297.006
+        ],
+        [
+          265.328,
+          -770.965
+        ]
+      ],
+      "flow_vector_local": [
+        -0.866,
+        0.5,
+        0.0
+      ],
+      "flow_heading_local_deg": 150.0,
+      "downstream_clearance_m": 1477.135,
+      "lateral_clearance_m": [
+        468.48,
+        468.48
+      ],
+      "L": 2135.940806416718,
+      "W": 1199.9408064167178,
+      "Ht": 561.6
+    },
+    "60": {
+      "s": [
+        -613.0666419935817,
+        1522.874164423136
+      ],
+      "n": [
+        -682.8290417524552,
+        517.1117646642626
+      ],
+      "z": [
+        0.0,
+        561.6
+      ],
+      "corners_local_xy": [
+        [
+          897.881,
+          -189.517
+        ],
+        [
+          -170.09,
+          1660.262
+        ],
+        [
+          -1209.269,
+          1060.292
+        ],
+        [
+          -141.299,
+          -789.487
+        ]
+      ],
+      "flow_vector_local": [
+        -0.5,
+        0.866,
+        0.0
+      ],
+      "flow_heading_local_deg": 120.0,
+      "downstream_clearance_m": 1439.925,
+      "lateral_clearance_m": [
+        473.569,
+        473.569
+      ],
+      "L": 2135.940806416718,
+      "W": 1199.9408064167178,
+      "Ht": 561.6
+    },
+    "180": {
+      "s": [
+        -505.0,
+        1630.9408064167178
+      ],
+      "n": [
+        -588.4704032083589,
+        611.4704032083589
+      ],
+      "z": [
+        0.0,
+        561.6
+      ],
+      "corners_local_xy": [
+        [
+          -505.0,
+          -588.47
+        ],
+        [
+          1630.941,
+          -588.47
+        ],
+        [
+          1630.941,
+          611.47
+        ],
+        [
+          -505.0,
+          611.47
+        ]
+      ],
+      "flow_vector_local": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "flow_heading_local_deg": 0.0,
+      "downstream_clearance_m": 1462.941,
+      "lateral_clearance_m": [
+        480.47,
+        480.47
+      ],
+      "L": 2135.940806416718,
+      "W": 1199.9408064167178,
+      "Ht": 561.6
+    }
+  },
+  "blockage_by_delta_high_heights": {
+    "-60": 0.017,
+    "-30": 0.02,
+    "0": 0.011,
+    "30": 0.02,
+    "60": 0.021,
+    "180": 0.011
+  },
+  "uniform_1m_cells_if_no_coarsening": 1439382223,
+  "levels": {
+    "M_coarse": {
+      "spacing_scale": 1.5,
+      "zones": [
+        {
+          "id": "Z3_local",
+          "exclusive_volume_m3": 140400.0,
+          "dx_m": [
+            0.375,
+            1.125
+          ],
+          "N_low": 98607,
+          "N_high": 2662400
+        },
+        {
+          "id": "Z2_focus",
+          "exclusive_volume_m3": 854100.0,
+          "dx_m": [
+            1.125,
+            2.25
+          ],
+          "N_low": 74983,
+          "N_high": 599862
+        },
+        {
+          "id": "Z1_block",
+          "exclusive_volume_m3": 29707500.0,
+          "dx_m": [
+            3.0,
+            7.5
+          ],
+          "N_low": 70418,
+          "N_high": 1100278
+        },
+        {
+          "id": "Z0_far",
+          "exclusive_volume_m3": 1408680222.9315646,
+          "dx_m": [
+            18.0,
+            37.5
+          ],
+          "N_low": 26713,
+          "N_high": 241543
+        }
+      ],
+      "volume_cells": [
+        270721,
+        4604083
+      ],
+      "near_wall_layer_cells": [
+        100551,
+        804405
+      ],
+      "transition_factor": [
+        1.2,
+        1.6
+      ],
+      "total_cells_range": [
+        445526,
+        8653580
+      ]
+    },
+    "M_medium": {
+      "spacing_scale": 1.0,
+      "zones": [
+        {
+          "id": "Z3_local",
+          "exclusive_volume_m3": 140400.0,
+          "dx_m": [
+            0.25,
+            0.75
+          ],
+          "N_low": 332800,
+          "N_high": 8985600
+        },
+        {
+          "id": "Z2_focus",
+          "exclusive_volume_m3": 854100.0,
+          "dx_m": [
+            0.75,
+            1.5
+          ],
+          "N_low": 253067,
+          "N_high": 2024533
+        },
+        {
+          "id": "Z1_block",
+          "exclusive_volume_m3": 29707500.0,
+          "dx_m": [
+            2.0,
+            5.0
+          ],
+          "N_low": 237660,
+          "N_high": 3713438
+        },
+        {
+          "id": "Z0_far",
+          "exclusive_volume_m3": 1408680222.9315646,
+          "dx_m": [
+            12.0,
+            25.0
+          ],
+          "N_low": 90156,
+          "N_high": 815208
+        }
+      ],
+      "volume_cells": [
+        913682,
+        15538779
+      ],
+      "near_wall_layer_cells": [
+        226239,
+        1809911
+      ],
+      "transition_factor": [
+        1.2,
+        1.6
+      ],
+      "total_cells_range": [
+        1367905,
+        27757904
+      ]
+    },
+    "M_fine": {
+      "spacing_scale": 0.6666667,
+      "zones": [
+        {
+          "id": "Z3_local",
+          "exclusive_volume_m3": 140400.0,
+          "dx_m": [
+            0.166666675,
+            0.500000025
+          ],
+          "N_low": 1123200,
+          "N_high": 30326395
+        },
+        {
+          "id": "Z2_focus",
+          "exclusive_volume_m3": 854100.0,
+          "dx_m": [
+            0.500000025,
+            1.00000005
+          ],
+          "N_low": 854100,
+          "N_high": 6832799
+        },
+        {
+          "id": "Z1_block",
+          "exclusive_volume_m3": 29707500.0,
+          "dx_m": [
+            1.3333334,
+            3.3333334999999997
+          ],
+          "N_low": 802102,
+          "N_high": 12532850
+        },
+        {
+          "id": "Z0_far",
+          "exclusive_volume_m3": 1408680222.9315646,
+          "dx_m": [
+            8.0000004,
+            16.6666675
+          ],
+          "N_low": 304275,
+          "N_high": 2751328
+        }
+      ],
+      "volume_cells": [
+        3083677,
+        52443372
+      ],
+      "near_wall_layer_cells": [
+        509037,
+        4072299
+      ],
+      "transition_factor": [
+        1.2,
+        1.6
+      ],
+      "total_cells_range": [
+        4311257,
+        90425074
+      ]
+    }
+  },
+  "memory_GB": "TBD by pilot (calibrate GB per million cells from P0/P1 peak memory)",
+  "wall_time_per_100_iter": "TBD by pilot",
+  "core_hours": "TBD by pilot",
+  "storage": "TBD by pilot (expect .sim size to scale with cells; keep only final .sim + probe CSV)"
+}

@@ -1,0 +1,4 @@
+{
+  "_comment": "Record every deviation from the base config here (key path -> {value, reason, date, by}). Empty = no overrides. Never edit the original values in place without an entry here.",
+  "overrides": {}
+}

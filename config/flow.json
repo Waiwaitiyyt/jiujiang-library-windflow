@@ -1,0 +1,32 @@
+{
+  "_comment": "Physics set-up for round 1 (task book 4.1-4.3). Assumed values, not measurements.",
+  "fluid": {"name": "air, incompressible, isothermal", "rho_kg_m3": 1.225, "nu_m2_s": 1.5e-5, "buoyancy": false},
+  "atmosphere": {"stability": "neutral", "steady": true, "solar_radiation": false, "lake_land_thermal": false, "traffic": false},
+  "abl": {
+    "form": "Richards-Hoxey equilibrium log profile, natural log, d = 0",
+    "kappa": 0.41, "z0_m": 0.30, "zref_m": 10.0, "Uref_m_s": 4.0, "Cmu": 0.09,
+    "Uref_checks_m_s": [2.0, 6.0],
+    "z0_status": "ASSUMED upstream aerodynamic roughness length, not measured",
+    "expected_check_values": {"u_star": 0.4638, "k": 0.7170, "eps_10m": 0.02362, "U_1p5m": 2.027, "U_80m": 6.323}
+  },
+  "turbulence": {
+    "primary": "steady RANS, standard k-epsilon (constant Cmu = 0.09)",
+    "sensitivity": "realizable k-epsilon (variable Cmu: the log profile is NOT its exact equilibrium; judge by empty-domain drift)",
+    "backend_constants_to_confirm": ["kappa (STAR default 0.42?)", "Cmu", "C_eps1", "C_eps2", "sigma_k", "sigma_eps", "two-layer / wall-function variant", "rough wall-function form (E, B, C, R+ limits)"]
+  },
+  "direction": {
+    "convention": "meteorological: theta = direction the wind blows FROM, clockwise from true north",
+    "beta_deg": null,
+    "mode": "relative",
+    "screening_delta_deg": [-60, -30, 0, 30, 60, 180],
+    "domain_rotates_with_wind": true
+  },
+  "boundaries": {
+    "inlet": "velocity inlet, U(z) * unit vector, k(z), eps(z) from table",
+    "outlet": "pressure outlet, p_ref = 0 (gauge); log reverse-flow mass",
+    "sides": "symmetry (domain aligned with the flow)",
+    "top": "prefer constant shear / profile-consistent top (U(ztop), k, eps); slip only if the empty-domain test passes",
+    "ground": "rough wall, zoned (see roughness.json)",
+    "buildings": "no-slip wall, low roughness matched to mesh and wall function; window gaps ignored"
+  }
+}

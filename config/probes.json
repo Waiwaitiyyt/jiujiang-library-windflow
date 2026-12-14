@@ -1,0 +1,11 @@
+{
+  "_comment": "Sampling design (task book 7.1). Patch rectangles come from site_g0.json; points are cell-centred on a fixed grid so plain means are area-weighted. Points inside a solid in ANY compared case are invalid for all (common fluid mask); they are never moved or zero-filled.",
+  "patch_spacing_m": 1.0,
+  "heights_from": "site_g0.json heights_agl_m",
+  "primary_height_m": 1.5,
+  "primary_pair": ["L_front", "O_across"],
+  "secondary_reference": "F_edge",
+  "sections": {"x_m": [-20, -10, 0], "y_from_m": -60, "y_to_m": 185, "dy_m": 0.5},
+  "mask_case_variants": ["BASE", "LOW", "REMOVE", "OPEN_OPP", "COMBINED", "REF"],
+  "cp": {"definition": "Cp = (p - p_ref) / (0.5 * rho * U10^2)", "p_ref": "common upstream static pressure probe", "note": "confirm whether the solver outputs kinematic pressure"}
+}

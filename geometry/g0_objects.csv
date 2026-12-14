@@ -1,0 +1,6 @@
+id,group,h_base_m,h_low_m,h_high_m,n_vertices,area_m2,volume_m3,vertex_mean_x_m,vertex_mean_y_m,height_source,confidence
+LIB,library,27,24.0,32.0,4,3758.0,101466.0,0.25,-1.0,public record of 7 storeys [ref 2] x assumed 3.5-4.5 m storey + parapet,low
+T1,towers,78,62.4,93.6,4,1257.0,98046.0,105.0,15.0,test parameter (+/-20%); 26-storey hint for 中基学府 [ref 3] not verified per tower,very low
+T2,towers,78,62.4,93.6,4,948.0,73944.0,109.75,-42.25,test parameter (+/-20%),very low
+T3,towers,60,48.0,72.0,4,954.0,57240.0,81.5,-97.5,test parameter (+/-20%),very low
+S1,opposite,16,12.8,19.2,4,2381.5,38104.0,114.0,119.75,test parameter (+/-20%),very low

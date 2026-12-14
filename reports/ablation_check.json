@@ -1,0 +1,113 @@
+[
+  {
+    "pair": "BASE vs REF",
+    "declared": "all buildings removed",
+    "geometry_diff": {
+      "removed": [
+        "LIB",
+        "S1",
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "added": [],
+      "height_changed": [],
+      "footprint_changed": [],
+      "trees_changed": false
+    },
+    "geometry_ok": true,
+    "matched_case_pairs": 7,
+    "setting_issues": [],
+    "ok": true
+  },
+  {
+    "pair": "BASE vs LOW",
+    "declared": "height of group towers only",
+    "geometry_diff": {
+      "removed": [],
+      "added": [],
+      "height_changed": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "footprint_changed": [],
+      "trees_changed": false
+    },
+    "geometry_ok": true,
+    "matched_case_pairs": 2,
+    "setting_issues": [],
+    "ok": true
+  },
+  {
+    "pair": "BASE vs REMOVE",
+    "declared": "group towers removed only",
+    "geometry_diff": {
+      "removed": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "added": [],
+      "height_changed": [],
+      "footprint_changed": [],
+      "trees_changed": false
+    },
+    "geometry_ok": true,
+    "matched_case_pairs": 2,
+    "setting_issues": [],
+    "ok": true
+  },
+  {
+    "pair": "BASE vs OPEN_OPP",
+    "declared": "S1 removed only",
+    "geometry_diff": {
+      "removed": [
+        "S1"
+      ],
+      "added": [],
+      "height_changed": [],
+      "footprint_changed": [],
+      "trees_changed": false
+    },
+    "geometry_ok": true,
+    "matched_case_pairs": 2,
+    "setting_issues": [],
+    "ok": true
+  },
+  {
+    "pair": "BASE vs COMBINED",
+    "declared": "group towers and S1 removed only",
+    "geometry_diff": {
+      "removed": [
+        "S1",
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "added": [],
+      "height_changed": [],
+      "footprint_changed": [],
+      "trees_changed": false
+    },
+    "geometry_ok": true,
+    "matched_case_pairs": 2,
+    "setting_issues": [],
+    "ok": true
+  },
+  {
+    "pair": "BASE vs TREE",
+    "declared": "trees flag only",
+    "geometry_diff": {
+      "removed": [],
+      "added": [],
+      "height_changed": [],
+      "footprint_changed": [],
+      "trees_changed": true
+    },
+    "geometry_ok": true,
+    "matched_case_pairs": 2,
+    "setting_issues": [],
+    "ok": true
+  }
+]

@@ -1,0 +1,70 @@
+#!/bin/bash -l
+# =====================================================================
+# TEMPLATE - DO NOT SUBMIT IN THE PREPARE_ONLY ROUND.
+# Slurm template for Pawsey Setonix + STAR-CCM+ 18.02 (module name taken
+# from an earlier project on this workstation; verify with `module avail`).
+# Every __PLACEHOLDER__ must be replaced; the guard below aborts otherwise.
+# No credentials (POD key, licence server) are stored here: export them in
+# your own environment, never commit them.
+# =====================================================================
+#SBATCH --job-name=__JOB_NAME__
+#SBATCH --account=__ACCOUNT__
+#SBATCH --partition=__PARTITION__
+#SBATCH --time=__WALLTIME__
+#SBATCH --nodes=__NODES__
+#SBATCH --ntasks-per-node=__TASKS_PER_NODE__
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=__MEM__
+#SBATCH --export=NONE
+#SBATCH --output=%x-%j.out
+#SBATCH --error=%x-%j.err
+
+set -euo pipefail
+
+CASE_ID=__CASE_ID__
+SIM_IN=__SIM_FILE__              # set-up .sim made by BuildCase_TEMPLATE.java
+MACRO=__RUN_MACRO__              # e.g. a reviewed mesh-then-run macro
+
+# ---- guard 1: unreplaced placeholders -> stop
+if grep -qE '^#SBATCH.*__[A-Z_]+__' "$0"; then
+    echo "ABORT: unreplaced __PLACEHOLDER__ in #SBATCH lines" >&2; exit 2
+fi
+for v in "$CASE_ID" "$SIM_IN" "$MACRO"; do
+    case "$v" in *__*) echo "ABORT: unreplaced placeholder '$v'" >&2; exit 2 ;; esac
+done
+# ---- guard 2: explicit approval by the project lead for this exact case
+if [ "${WIND_RUN_APPROVED:-}" != "$CASE_ID" ]; then
+    echo "ABORT: export WIND_RUN_APPROVED=$CASE_ID after written approval" >&2; exit 3
+fi
+# ---- guard 3: credentials must come from the caller's environment
+: "${STARCCM_PODKEY:?ABORT: STARCCM_PODKEY not set in your environment}"
+: "${CDLMD_LICENSE_FILE:?ABORT: CDLMD_LICENSE_FILE not set in your environment}"
+
+NP=$(( SLURM_NNODES * SLURM_NTASKS_PER_NODE ))
+
+module use /software/projects/pawsey0011/setonix/modules   # verify path for your project
+module load starccm/18.02.008-R8                             # verify with: module avail starccm
+module list 2>&1
+
+export MPICH_NO_BUFFER_ALIAS_CHECK=1
+export CRAYPE_LINK_TYPE=dynamic
+
+WORK="${MYSCRATCH}/wind_study/${CASE_ID}/${SLURM_JOB_ID}"
+DEST="${SLURM_SUBMIT_DIR}/results/${CASE_ID}/${SLURM_JOB_ID}"   # new folder per job: never overwrites
+mkdir -p "$WORK"
+[ -e "$DEST" ] && { echo "ABORT: $DEST exists" >&2; exit 4; }
+cp "$SIM_IN" "$MACRO" "$WORK/"
+cd "$WORK"
+echo "case=$CASE_ID np=$NP work=$WORK start=$(date -Iseconds)"
+
+# restart: if a previous job left an autosave, pass it as SIM_IN instead (manual decision)
+rc=0
+starccm+ -batchsystem slurm -power -podkey "$STARCCM_PODKEY" -np "$NP" \
+         -mpidriver crayex -batch "$(basename "$MACRO")" "$(basename "$SIM_IN")" \
+         > "starccm_${CASE_ID}.log" 2>&1 || rc=$?
+echo "starccm exit code $rc at $(date -Iseconds)"
+
+mkdir -p "$DEST"
+cp -p ./*.log ./*.csv "$DEST/" 2>/dev/null || true
+cp -p ./*.sim "$DEST/" 2>/dev/null || true
+exit $rc

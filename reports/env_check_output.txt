@@ -1,0 +1,80 @@
+== host
+Microsoft Windows Server 2019 Datacenter
+sockets=2 logical_cpus=48 ram_GB=63.9
+Intel(R) Xeon(R) CPU E5-2690 v3 @ 2.60GHz
+== disk (project drive)
+free_GB=152 used_GB=1,711
+== tools on PATH
+python         NOT_FOUND
+python3        C:\Program Files\CD-adapco\STAR-CCM+10.04.011\star\bin\python3.bat
+py             C:\Windows\py.exe
+gmsh           NOT_FOUND
+simpleFoam     NOT_FOUND
+blockMesh      NOT_FOUND
+snappyHexMesh  NOT_FOUND
+foamVersion    NOT_FOUND
+starccm+       C:\Program Files\CD-adapco\STAR-CCM+10.04.011\star\bin\starccm+.exe
+fluent         NOT_FOUND
+mpiexec        C:\Program Files\Microsoft HPC Pack 2008 R2\Bin\mpiexec.exe
+mpirun         NOT_FOUND
+sbatch         NOT_FOUND
+qsub           NOT_FOUND
+bsub           NOT_FOUND
+wsl            NOT_FOUND
+git            C:\Program Files\Git\cmd\git.exe
+abaqus         C:\SIMULIA\Abaqus\Commands\abaqus.bat
+paraview       NOT_FOUND
+pvpython       NOT_FOUND
+== installed CFD software folders
+C:\Program Files\Siemens\15.02.007
+C:\Program Files\Siemens\15.06.007-R8
+C:\Program Files\Siemens\15.06.008-R8
+C:\Program Files\Siemens\16.02.008-R8
+C:\Program Files\Siemens\16.04.007-R8
+C:\Program Files\Siemens\16.04.012-R8
+C:\Program Files\Siemens\17.02.007
+C:\Program Files\Siemens\17.06.007-R8
+C:\Program Files\Siemens\18.02.010-R8
+C:\Program Files\Siemens\19.02.013
+C:\Program Files\CD-adapco\11.06.010
+C:\Program Files\CD-adapco\12.02.010
+C:\Program Files\CD-adapco\12.06.011-R8
+C:\Program Files\CD-adapco\13.06.011
+C:\Program Files\CD-adapco\13.06.012
+C:\Program Files\CD-adapco\FLEXlm
+C:\Program Files\CD-adapco\jdk
+C:\Program Files\CD-adapco\STAR-CAD10.04.011
+C:\Program Files\CD-adapco\STAR-CCM+10.04.011
+C:\Program Files\CD-adapco\STAR-CCM+11.02.010
+C:\Program Files\CD-adapco\STAR-CCM+11.04.010
+C:\Program Files\CD-adapco\STAR-View+10.04.011
+C:\Program Files\CD-adapco\STAR-View+11.02.010
+C:\Program Files\CD-adapco\STAR-View+11.04.010
+C:\Program Files\ANSYS Inc\Shared Files
+C:\Program Files\ANSYS Inc\v162
+C:\SIMULIA\Abaqus\6.14-1
+C:\SIMULIA\Abaqus\Commands
+C:\SIMULIA\Abaqus\readODBexport
+== STAR-CCM+ launchers
+C:\Program Files\Siemens\16.04.007-R8\STAR-CCM+16.04.007-R8\star\bin\starccm+.bat
+C:\Program Files\Siemens\16.04.012-R8\STAR-CCM+16.04.012-R8\star\bin\starccm+.bat
+C:\Program Files\Siemens\17.02.007\STAR-CCM+17.02.007\star\bin\starccm+.bat
+C:\Program Files\Siemens\17.06.007-R8\STAR-CCM+17.06.007-R8\star\bin\starccm+.bat
+C:\Program Files\Siemens\18.02.010-R8\STAR-CCM+18.02.010-R8\star\bin\starccm+.bat
+C:\Program Files\Siemens\19.02.013\STAR-CCM+19.02.013\star\bin\starccm+.bat
+C:\Program Files\Siemens\15.02.007\STAR-CCM+15.02.007\star\bin\starccm+.exe
+C:\Program Files\Siemens\15.06.008-R8\STAR-CCM+15.06.008-R8\star\bin\starccm+.exe
+C:\Program Files\Siemens\16.02.008-R8\STAR-CCM+16.02.008-R8\star\bin\starccm+.exe
+== bundled python interpreters (STAR-CCM+)
+C:\Program Files\Siemens\16.04.007-R8\STAR-CCM+16.04.007-R8\star\lib\python\python.exe
+C:\Program Files\Siemens\16.04.012-R8\STAR-CCM+16.04.012-R8\star\lib\python\python.exe
+C:\Program Files\Siemens\17.02.007\STAR-CCM+17.02.007\star\lib\python\python.exe
+C:\Program Files\Siemens\17.06.007-R8\STAR-CCM+17.06.007-R8\star\lib\python\python.exe
+C:\Program Files\Siemens\18.02.010-R8\STAR-CCM+18.02.010-R8\star\lib\python\python.exe
+C:\Program Files\Siemens\19.02.013\STAR-CCM+19.02.013\star\lib\python\python.exe
+== JDK 17 (for javac syntax check of macros)
+C:\Program Files\Siemens\18.02.010-R8\jdk\win64\jdk17.0.4.1\bin\javac.exe
+C:\Program Files\Siemens\19.02.013\jdk\win64\jdk17.0.8\bin\javac.exe
+== licence-related variable NAMES present (values not shown)
+CDLMD_LICENSE_FILE
+LSTC_LICENSE

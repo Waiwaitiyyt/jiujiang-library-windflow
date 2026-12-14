@@ -1,0 +1,16 @@
+{
+  "_comment": "Aerodynamic roughness lengths z0 (m). All ASSUMED. Do not type z0 into a ks field: convert with the backend's own wall-function constants first (scripts/windlib/abl.py:ks_from_z0 for sand-grain type, E and Cs to be confirmed).",
+  "zones": {
+    "upstream_unresolved": {"z0_m": 0.30, "range_m": [0.1, 0.5], "applies_to": "ground outside the explicit block (whole domain in G0)", "status": "assumed"},
+    "paved_explicit":      {"z0_m": 0.01, "range_m": [0.005, 0.03], "applies_to": "roads and pavements inside the explicit block (G1 only)", "status": "assumed, inactive in G0"},
+    "grass_or_pitch":      {"z0_m": 0.03, "range_m": [0.01, 0.05], "applies_to": "sports field (G1 only)", "status": "assumed, inactive in G0"},
+    "water":               {"z0_m": 0.0002, "range_m": [0.0001, 0.001], "applies_to": "lake (outside G0 core)", "status": "assumed, inactive in G0"},
+    "building_walls":      {"z0_m": 0.005, "range_m": [0.0, 0.02], "applies_to": "facades and roofs", "status": "assumed"}
+  },
+  "rules": [
+    "Do not represent the explicit buildings' drag again through larger ground roughness (no double counting).",
+    "Do not raise roughness to make the sports-field side slower; check missing obstacles first.",
+    "Record first cell centre height, ks or z0, roughness constant and y+ for every rough patch."
+  ],
+  "known_conflict": "Sand-grain rough wall functions (Blocken et al. 2007) need first-cell centre height > ks, ks = 9.793 z0 / Cs. With z0 = 0.30 m and Cs = 0.5..1.0, ks = 2.9..5.9 m, incompatible with 1.5 m pedestrian sampling inside the core. Resolve per backend (zoned roughness inside the block, or an ABL-consistent z0-type wall function) before P0."
+}

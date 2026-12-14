@@ -1,0 +1,41 @@
+case_id,phase,geometry_version,geometry_key,direction_type,angle_deg,dir_tag,U10,z0,turbulence,mesh_id,domain_id,trees,status,reuse_of,purpose
+P0_EMPTY_REL_p000_U4_Mc,P0,G0_concept,EMPTY,relative,0.0,REL_p000,4.0,0.3,SKE,M_coarse,DOM_std,False,example_input,NA,"P0 homogeneous ABL check (no buildings, no trees)"
+P1_BASE_REL_p000_U4_Mc,P1,G0_concept,BASE,relative,0.0,REL_p000,4.0,0.3,SKE,M_coarse,DOM_std,False,example_input,NA,"G0 as given, no trees"
+P2_BASE_REL_m060_U4_Mc,P2,G0_concept,BASE,relative,-60.0,REL_m060,4.0,0.3,SKE,M_coarse,DOM_std,False,manifest_only,NA,"G0 as given, no trees"
+P2_BASE_REL_m030_U4_Mc,P2,G0_concept,BASE,relative,-30.0,REL_m030,4.0,0.3,SKE,M_coarse,DOM_std,False,manifest_only,NA,"G0 as given, no trees"
+P2_BASE_REL_p000_U4_Mc,P2,G0_concept,BASE,relative,0.0,REL_p000,4.0,0.3,SKE,M_coarse,DOM_std,False,manifest_only,P1_BASE_REL_p000_U4_Mc,"G0 as given, no trees"
+P2_BASE_REL_p030_U4_Mc,P2,G0_concept,BASE,relative,30.0,REL_p030,4.0,0.3,SKE,M_coarse,DOM_std,False,manifest_only,NA,"G0 as given, no trees"
+P2_BASE_REL_p060_U4_Mc,P2,G0_concept,BASE,relative,60.0,REL_p060,4.0,0.3,SKE,M_coarse,DOM_std,False,manifest_only,NA,"G0 as given, no trees"
+P2_BASE_REL_p180_U4_Mc,P2,G0_concept,BASE,relative,180.0,REL_p180,4.0,0.3,SKE,M_coarse,DOM_std,False,manifest_only,NA,"G0 as given, no trees"
+P3_REF_DIR_A_U4_Mm,P3,G0_concept,REF,relative_TBD,NA,DIR_A,4.0,0.3,SKE,M_medium,DOM_std,False,manifest_only,NA,remove all explicit buildings and canopy; keep ground zoning; footprints filled with neighbouring paving rule
+P3_REF_DIR_B_U4_Mm,P3,G0_concept,REF,relative_TBD,NA,DIR_B,4.0,0.3,SKE,M_medium,DOM_std,False,manifest_only,NA,remove all explicit buildings and canopy; keep ground zoning; footprints filled with neighbouring paving rule
+P3_BASE_DIR_A_U4_Mm,P3,G0_concept,BASE,relative_TBD,NA,DIR_A,4.0,0.3,SKE,M_medium,DOM_std,False,manifest_only,NA,"G0 as given, no trees"
+P3_BASE_DIR_B_U4_Mm,P3,G0_concept,BASE,relative_TBD,NA,DIR_B,4.0,0.3,SKE,M_medium,DOM_std,False,manifest_only,NA,"G0 as given, no trees"
+P3_LOW_DIR_A_U4_Mm,P3,G0_concept,LOW,relative_TBD,NA,DIR_A,4.0,0.3,SKE,M_medium,DOM_std,False,manifest_only,NA,"towers T1-T3 lowered to the library height, footprints unchanged"
+P3_LOW_DIR_B_U4_Mm,P3,G0_concept,LOW,relative_TBD,NA,DIR_B,4.0,0.3,SKE,M_medium,DOM_std,False,manifest_only,NA,"towers T1-T3 lowered to the library height, footprints unchanged"
+P3_REMOVE_DIR_A_U4_Mm,P3,G0_concept,REMOVE,relative_TBD,NA,DIR_A,4.0,0.3,SKE,M_medium,DOM_std,False,manifest_only,NA,towers removed; library and opposite buildings kept
+P3_REMOVE_DIR_B_U4_Mm,P3,G0_concept,REMOVE,relative_TBD,NA,DIR_B,4.0,0.3,SKE,M_medium,DOM_std,False,manifest_only,NA,towers removed; library and opposite buildings kept
+P4_OPEN_OPP_DIR_A_U4_Mm,P4,G0_concept,OPEN_OPP,relative_TBD,NA,DIR_A,4.0,0.3,SKE,M_medium,DOM_std,False,manifest_only,NA,opposite shelter group removed (G0: S1)
+P4_OPEN_OPP_DIR_B_U4_Mm,P4,G0_concept,OPEN_OPP,relative_TBD,NA,DIR_B,4.0,0.3,SKE,M_medium,DOM_std,False,manifest_only,NA,opposite shelter group removed (G0: S1)
+P4_COMBINED_DIR_A_U4_Mm,P4,G0_concept,COMBINED,relative_TBD,NA,DIR_A,4.0,0.3,SKE,M_medium,DOM_std,False,manifest_only,NA,towers and opposite group removed (interaction term)
+P4_COMBINED_DIR_B_U4_Mm,P4,G0_concept,COMBINED,relative_TBD,NA,DIR_B,4.0,0.3,SKE,M_medium,DOM_std,False,manifest_only,NA,towers and opposite group removed (interaction term)
+P4_TREE_DIR_A_U4_Mm,P4,G0_concept,TREE,relative_TBD,NA,DIR_A,4.0,0.3,SKE,M_medium,DOM_std,True,deferred,NA,BASE + canopy; DEFERRED until canopy data exist
+P4_TREE_DIR_B_U4_Mm,P4,G0_concept,TREE,relative_TBD,NA,DIR_B,4.0,0.3,SKE,M_medium,DOM_std,True,deferred,NA,BASE + canopy; DEFERRED until canopy data exist
+P5_BASE_DIR_A_U4_Mf_MESHF,P5,G0_concept,BASE,relative_TBD,NA,DIR_A,4.0,0.3,SKE,M_fine,DOM_std,False,manifest_only,NA,"G0 as given, no trees"
+P5_REF_DIR_A_U4_Mf_MESHF,P5,G0_concept,REF,relative_TBD,NA,DIR_A,4.0,0.3,SKE,M_fine,DOM_std,False,manifest_only,NA,remove all explicit buildings and canopy; keep ground zoning; footprints filled with neighbouring paving rule
+P5_BASE_DIR_A_U4_Mm_MESHM,P5,G0_concept,BASE,relative_TBD,NA,DIR_A,4.0,0.3,SKE,M_medium,DOM_std,False,manifest_only,P3_BASE_DIR_A_U4_Mm,"G0 as given, no trees"
+P5_REF_DIR_A_U4_Mm_MESHM,P5,G0_concept,REF,relative_TBD,NA,DIR_A,4.0,0.3,SKE,M_medium,DOM_std,False,manifest_only,P3_REF_DIR_A_U4_Mm,remove all explicit buildings and canopy; keep ground zoning; footprints filled with neighbouring paving rule
+P5_BASE_DIR_Ap15_U4_Mm_DIRp15,P5,G0_concept,BASE,relative_TBD,NA,DIR_Ap15,4.0,0.3,SKE,M_medium,DOM_std,False,manifest_only,NA,"G0 as given, no trees"
+P5_BASE_DIR_Am15_U4_Mm_DIRp15,P5,G0_concept,BASE,relative_TBD,NA,DIR_Am15,4.0,0.3,SKE,M_medium,DOM_std,False,manifest_only,NA,"G0 as given, no trees"
+P5_BASE_TWRp20_DIR_A_U4_Mm_HGT,P5,G0_concept,BASE_TWRp20,relative_TBD,NA,DIR_A,4.0,0.3,SKE,M_medium,DOM_std,False,manifest_only,NA,tower height +20 %
+P5_BASE_TWRm20_DIR_A_U4_Mm_HGT,P5,G0_concept,BASE_TWRm20,relative_TBD,NA,DIR_A,4.0,0.3,SKE,M_medium,DOM_std,False,manifest_only,NA,tower height -20 %
+P5_BASE_DIR_A_U4_Mm_z00p1_Z0,P5,G0_concept,BASE,relative_TBD,NA,DIR_A,4.0,0.1,SKE,M_medium,DOM_std,False,manifest_only,NA,"G0 as given, no trees"
+P5_REF_DIR_A_U4_Mm_z00p1_Z0,P5,G0_concept,REF,relative_TBD,NA,DIR_A,4.0,0.1,SKE,M_medium,DOM_std,False,manifest_only,NA,remove all explicit buildings and canopy; keep ground zoning; footprints filled with neighbouring paving rule
+P5_BASE_DIR_A_U4_Mm_z00p5_Z0,P5,G0_concept,BASE,relative_TBD,NA,DIR_A,4.0,0.5,SKE,M_medium,DOM_std,False,manifest_only,NA,"G0 as given, no trees"
+P5_REF_DIR_A_U4_Mm_z00p5_Z0,P5,G0_concept,REF,relative_TBD,NA,DIR_A,4.0,0.5,SKE,M_medium,DOM_std,False,manifest_only,NA,remove all explicit buildings and canopy; keep ground zoning; footprints filled with neighbouring paving rule
+P5_BASE_DIR_A_U4_Mm_RKE_RKE,P5,G0_concept,BASE,relative_TBD,NA,DIR_A,4.0,0.3,RKE,M_medium,DOM_std,False,manifest_only,NA,"G0 as given, no trees"
+P5_REF_DIR_A_U4_Mm_RKE_RKE,P5,G0_concept,REF,relative_TBD,NA,DIR_A,4.0,0.3,RKE,M_medium,DOM_std,False,manifest_only,NA,remove all explicit buildings and canopy; keep ground zoning; footprints filled with neighbouring paving rule
+P5_BASE_DIR_A_U2_Mm_U2,P5,G0_concept,BASE,relative_TBD,NA,DIR_A,2.0,0.3,SKE,M_medium,DOM_std,False,manifest_only,NA,"G0 as given, no trees"
+P5_BASE_DIR_A_U6_Mm_U6,P5,G0_concept,BASE,relative_TBD,NA,DIR_A,6.0,0.3,SKE,M_medium,DOM_std,False,manifest_only,NA,"G0 as given, no trees"
+P5_BASE_DIR_A_U4_Mm_DOM_x1p5_DOMX,P5,G0_concept,BASE,relative_TBD,NA,DIR_A,4.0,0.3,SKE,M_medium,DOM_x1p5,False,manifest_only,NA,"G0 as given, no trees"
+P5_REF_DIR_A_U4_Mm_DOM_x1p5_DOMX,P5,G0_concept,REF,relative_TBD,NA,DIR_A,4.0,0.3,SKE,M_medium,DOM_x1p5,False,manifest_only,NA,remove all explicit buildings and canopy; keep ground zoning; footprints filled with neighbouring paving rule

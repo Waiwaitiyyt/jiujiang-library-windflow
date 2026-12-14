@@ -1,0 +1,18 @@
+# solver outputs and large binaries stay local
+results/
+*.sim
+*.sim~
+*.ccm
+*.odb
+*.lck
+*.res
+*.mdl
+*.prt
+*.stt
+*.023
+abaqus*.rpy*
+cases/**/*.log
+__pycache__/
+*.pyc
+.env
+input/fetched/cache/

@@ -1,0 +1,20 @@
+{
+  "built_at": "2026-12-14T15:31:45+08:00",
+  "python": "3.10.13",
+  "python_executable": "C:\\Program Files\\Siemens\\19.02.013\\STAR-CCM+19.02.013\\star\\lib\\python\\python.exe",
+  "platform": "Windows-10-10.0.17763-SP0",
+  "numpy": "1.23.3",
+  "matplotlib": "3.6.0",
+  "git_commit": "none (project is not a git repository)",
+  "geometry_ok": true,
+  "ablation_ok": true,
+  "abl_selfcheck_ok": true,
+  "n_cases_manifest": 40,
+  "files_written": 37,
+  "skipped": [
+    "overlay on screenshot (input/raw/site.png absent; site.webp cannot be decoded by the bundled Pillow)"
+  ],
+  "solver_launches": 0,
+  "jobs_submitted": 0,
+  "licenses_used": 0
+}

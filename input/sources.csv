@@ -1,0 +1,13 @@
+id,path_or_url,description,origin,date,crs,units,sha256,bytes,confidence,notes
+SRC_SITE_IMG,input/raw/site.webp,Google Earth screenshot annotated by observer (two red arrows),user upload,imagery date string '11/7/2023' (verbatim),image pixels; local frame via config/site_meta.json,px (0.481 m/px approx),be49d41a0c5185774059e6f9362d64a9e53d5ceae07e03d686cda6f8b29980df,375020,medium (layout) / low (dimensions),decoded size 1914x952 px; expected 1914x952
+SRC_TASKBOOK,input/raw/Jiujiang_Wind_CFD_taskbook_v1.0.md,Pre-processing task book v1.0 (2026-12-14),project lead,2026-12-14,local frame (section 3),SI,7138168d8ff11b0ab97d3bed7a381575f43bf9f429dfa2d5ab9645a284ff88ff,31608,authoritative for scope,
+SRC_G0,config/site_g0.json,"G0 concept footprints/heights, transcribed verbatim from task book 3.2",task book,2026-12-14,"local frame, x not calibrated to north",m,3635a0c1b4b17f3b621ef9b8ac3125fb7a06fc7e06fd47acc4d3d734fffb01d5,812,concept only - NOT survey data,
+REF1,https://jjsh.sinopec.com/jjsh/content_file/info/gsxx/tfhjyjya/2026/6/a529ac7d314d4cbb9a1a2dc5d3f4b717.pdf#page=59,regional winter wind prior (N-NE),web (not fetched this round),,,,,,"regional prior, not site data",listed from task book section 9
+REF2,https://www.sohu.com/a/968838314_122434053,library address / 7 storeys,web (not fetched this round),,,,,,height hint only,listed from task book section 9
+REF3,https://www.fangdaquan.vip/s_zhongjixuefu/,adjacent 中基学府 location,web (not fetched this round),,,,,,adjacency only,listed from task book section 9
+REF4,https://research.tue.nl/nl/publications/a-numerical-study-on-the-existence-of-the-venturi-effect-in-passa-2/,Blocken et al. Venturi in passages,web (not fetched this round),,,,,,method,listed from task book section 9
+REF5,https://doc.openfoam.com/2312/tools/processing/boundary-conditions/rtm/derived/atmospheric/atmBoundaryLayer/,atmBoundaryLayer v2312,web (not fetched this round),,,,,,method,listed from task book section 9
+REF6,https://www.sciencedirect.com/science/article/pii/S135223100600834X,"Blocken, Stathopoulos, Carmeliet 2007 ABL wall functions",web (not fetched this round),,,,,,method,listed from task book section 9
+REF7,https://www.airshed.co.uk/wp-content/uploads/2018/03/COST-732-Best-Practice-Guideline-May-2007.pdf,COST 732 BPG,web (not fetched this round),,,,,,method,listed from task book section 9
+REF8,https://www.sciencedirect.com/science/article/pii/S0167610508000445,AIJ guidelines 2008,web (not fetched this round),,,,,,method,listed from task book section 9
+REF9,https://www.aij.or.jp/%20jpn/publish/cfdguide/index_e.htm,AIJ benchmark data (Case A),web (not fetched this round),,,,,,not downloaded,listed from task book section 9

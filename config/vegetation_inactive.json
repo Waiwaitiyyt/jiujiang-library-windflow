@@ -1,0 +1,17 @@
+{
+  "_comment": "Tree canopy model - INACTIVE in round 1 (task book 4.4). Placeholder geometry guessed from the screenshot, NOT surveyed; positions must be redrawn in G1.",
+  "enabled": false,
+  "source_term": "S_i = -0.5 * rho * Cd * LAD * |U| * U_i  [N/m3]; check whether the backend already includes 0.5, rho, or per-unit-mass normalisation",
+  "turbulence_source": "UNDECIDED (none / Green 1992 / Sanz 2003) - record choice when enabled",
+  "parameters": {
+    "Cd": {"value": 0.2, "range": [0.15, 0.3]},
+    "LAD_winter_m2_m3": {"low_drag": 0.2, "high_drag": 1.0, "definition": "one-sided leaf (+branch) area per canopy volume", "status": "unknown species / leaf state"},
+    "crown_base_m": {"value": 3.0, "range": [2.0, 4.0], "note": "keep open trunk space below the crown"},
+    "crown_top_m": {"value": 10.0, "range": [7.0, 14.0]}
+  },
+  "belts_xy_minmax": {
+    "TB_lib_side":  {"rect": [-120, 120, 38, 44], "status": "placeholder"},
+    "TB_opp_side":  {"rect": [-120, 120, 80, 86], "status": "placeholder"}
+  },
+  "rule": "Report a low-drag / high-drag envelope only; never model the canopy as a solid wall."
+}

@@ -1,0 +1,39 @@
+{
+  "checks": {
+    "u_star": {
+      "computed": 0.463786,
+      "task_book": 0.4638,
+      "ok": true
+    },
+    "k": {
+      "computed": 0.71699,
+      "task_book": 0.717,
+      "ok": true
+    },
+    "eps_10m": {
+      "computed": 0.023623,
+      "task_book": 0.02362,
+      "ok": true
+    },
+    "U_1p5m": {
+      "computed": 2.02681,
+      "task_book": 2.027,
+      "ok": true
+    },
+    "U_80m": {
+      "computed": 6.323029,
+      "task_book": 6.323,
+      "ok": true
+    },
+    "U_zref_backsub": {
+      "computed": 4.0,
+      "task_book": null,
+      "ok": true
+    }
+  },
+  "ks_sandgrain_candidates_m_NOT_FOR_INPUT": {
+    "Cs_0.5": 5.875799999999999,
+    "Cs_1.0": 2.9378999999999995
+  },
+  "note": "test values only, not a measured profile"
+}

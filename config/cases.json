@@ -1,0 +1,47 @@
+{
+  "_comment": "Case matrix (task book 6.1). Phases are evaluated one at a time; nothing here is run automatically. DIR_A / DIR_B are placeholders chosen after P2 (one direction that reproduces the reported cross-road difference and one that does not).",
+  "geometry_version": "G0_concept",
+  "defaults": {"U10": 4.0, "z0": 0.30, "turbulence": "SKE", "mesh_id": "M_medium", "domain_id": "DOM_std", "trees": false},
+  "variants": {
+    "EMPTY":       {"remove_all": true, "ground": "uniform_upstream", "purpose": "P0 homogeneous ABL check (no buildings, no trees)"},
+    "REF":         {"remove_all": true, "ground": "as_BASE", "purpose": "remove all explicit buildings and canopy; keep ground zoning; footprints filled with neighbouring paving rule"},
+    "BASE":        {"purpose": "G0 as given, no trees"},
+    "LOW":         {"set_height": {"groups": ["towers"], "to_id_height": "LIB"}, "purpose": "towers T1-T3 lowered to the library height, footprints unchanged"},
+    "REMOVE":      {"remove_groups": ["towers"], "purpose": "towers removed; library and opposite buildings kept"},
+    "OPEN_OPP":    {"remove_ids": ["S1"], "purpose": "opposite shelter group removed (G0: S1)"},
+    "COMBINED":    {"remove_groups": ["towers"], "remove_ids": ["S1"], "purpose": "towers and opposite group removed (interaction term)"},
+    "TREE":        {"trees": true, "purpose": "BASE + canopy; DEFERRED until canopy data exist"},
+    "BASE_TWRp20": {"scale_heights": {"groups": ["towers"], "factor": 1.2}, "purpose": "tower height +20 %"},
+    "BASE_TWRm20": {"scale_heights": {"groups": ["towers"], "factor": 0.8}, "purpose": "tower height -20 %"}
+  },
+  "ablation_pairs": [
+    {"base": "BASE", "other": "REF",      "declared_change": "all buildings removed",            "expect": {"remove_all": true}},
+    {"base": "BASE", "other": "LOW",      "declared_change": "height of group towers only",      "expect": {"height_groups": ["towers"]}},
+    {"base": "BASE", "other": "REMOVE",   "declared_change": "group towers removed only",        "expect": {"removed_groups": ["towers"]}},
+    {"base": "BASE", "other": "OPEN_OPP", "declared_change": "S1 removed only",                  "expect": {"removed_ids": ["S1"]}},
+    {"base": "BASE", "other": "COMBINED", "declared_change": "group towers and S1 removed only", "expect": {"removed_groups": ["towers"], "removed_ids": ["S1"]}},
+    {"base": "BASE", "other": "TREE",     "declared_change": "trees flag only",                  "expect": {"trees": true}}
+  ],
+  "phases": [
+    {"phase": "P0", "name": "ABL_EMPTY",  "variants": ["EMPTY"], "directions": [0], "mesh_id": "M_coarse", "status": "example_input",
+     "stop_rule": "if drift criteria fail, do NOT start P1"},
+    {"phase": "P1", "name": "BASE_PILOT", "variants": ["BASE"], "directions": [0], "mesh_id": "M_coarse", "status": "example_input",
+     "stop_rule": "check flow direction, resources, mass balance, repeatability before P2"},
+    {"phase": "P2", "name": "DIR", "variants": ["BASE"], "directions": [-60, -30, 0, 30, 60, 180], "mesh_id": "M_coarse", "status": "manifest_only",
+     "stop_rule": "keep all screening results; choose DIR_A (matches report) and DIR_B (does not)"},
+    {"phase": "P3", "name": "ATTRIBUTION", "variants": ["REF", "BASE", "LOW", "REMOVE"], "directions": ["DIR_A", "DIR_B"], "mesh_id": "M_medium", "status": "manifest_only"},
+    {"phase": "P4", "name": "SHELTER", "variants": ["OPEN_OPP", "COMBINED", "TREE"], "directions": ["DIR_A", "DIR_B"], "mesh_id": "M_medium", "status": "manifest_only"},
+    {"phase": "P5", "name": "CHECK", "status": "manifest_only", "checks": [
+      {"tag": "MESHF",  "variants": ["BASE", "REF"], "directions": ["DIR_A"], "set": {"mesh_id": "M_fine"}},
+      {"tag": "MESHM",  "variants": ["BASE", "REF"], "directions": ["DIR_A"], "set": {"mesh_id": "M_medium"}, "note": "pair for MESHF, same as P3 if unchanged"},
+      {"tag": "DIRp15", "variants": ["BASE"], "directions": ["DIR_A+15", "DIR_A-15"], "set": {}},
+      {"tag": "HGT",    "variants": ["BASE_TWRp20", "BASE_TWRm20"], "directions": ["DIR_A"], "set": {}},
+      {"tag": "Z0",     "variants": ["BASE", "REF"], "directions": ["DIR_A"], "set": {"z0": 0.10}},
+      {"tag": "Z0",     "variants": ["BASE", "REF"], "directions": ["DIR_A"], "set": {"z0": 0.50}},
+      {"tag": "RKE",    "variants": ["BASE", "REF"], "directions": ["DIR_A"], "set": {"turbulence": "RKE"}},
+      {"tag": "U2",     "variants": ["BASE"], "directions": ["DIR_A"], "set": {"U10": 2.0}},
+      {"tag": "U6",     "variants": ["BASE"], "directions": ["DIR_A"], "set": {"U10": 6.0}},
+      {"tag": "DOMX",   "variants": ["BASE", "REF"], "directions": ["DIR_A"], "set": {"domain_id": "DOM_x1p5"}}
+    ]}
+  ]
+}

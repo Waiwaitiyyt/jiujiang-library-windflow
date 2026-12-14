@@ -1,0 +1,39 @@
+{
+  "_comment": "Metadata that complements site_g0.json (kept verbatim from task book 3.2). Values marked UNVERIFIED are test parameters, not survey data.",
+  "site": {
+    "address": "九江市浔阳区庐山南路 229 号附近 (Jiujiang Library vicinity)",
+    "search_coordinate_wgs84_assumed": {"lat": 29.712561, "lon": 115.989531,
+      "dms": "29°42'45.22\"N 115°59'22.31\"E",
+      "note": "Google Earth status-bar value; may be the cursor position. NOT the library centre and NOT a control point. Datum of the imagery vs GCJ-02/BD-09 unverified."},
+    "image_date_string": "11/7/2023",
+    "image_date_note": "Kept verbatim; M/D vs D/M ambiguous. Imagery year may differ from the observation winter and the simulated scenario.",
+    "observation_datetime": "UNKNOWN (store as ISO 8601 with +08:00 once known)"
+  },
+  "image_transform": {
+    "source": "input/raw/site.webp (original Google Earth screenshot as supplied)",
+    "image_size_px": [1914, 952],
+    "scale_bar": "100 m ~ 208 px -> 0.481 m/px (approximate, visual)",
+    "origin_px": [911, 627],
+    "x_m": "( 0.96*du - 0.28*dv) / 2.08",
+    "y_m": "(-0.28*du - 0.96*dv) / 2.08",
+    "valid_for": "the same uncropped 1914 x 952 screenshot only"
+  },
+  "local_axes": {
+    "x": "along the road, towards the upper right of the screenshot",
+    "y": "normal to the road, towards the sports field",
+    "z": "up",
+    "beta_true_azimuth_of_x_deg": null,
+    "beta_status": "UNCALIBRATED - only relative directions delta = theta - beta are allowed; no north arrow in figures"
+  },
+  "road_centreline_y_m": 62,
+  "building_heights": {
+    "_fields": "height_low, height_base, height_high, source, confidence",
+    "LIB": {"height_low": 24.0, "height_base": 27.0, "height_high": 32.0, "source": "public record of 7 storeys [ref 2] x assumed 3.5-4.5 m storey + parapet", "confidence": "low"},
+    "T1":  {"height_low": 62.4, "height_base": 78.0, "height_high": 93.6, "source": "test parameter (+/-20%); 26-storey hint for 中基学府 [ref 3] not verified per tower", "confidence": "very low"},
+    "T2":  {"height_low": 62.4, "height_base": 78.0, "height_high": 93.6, "source": "test parameter (+/-20%)", "confidence": "very low"},
+    "T3":  {"height_low": 48.0, "height_base": 60.0, "height_high": 72.0, "source": "test parameter (+/-20%)", "confidence": "very low"},
+    "S1":  {"height_low": 12.8, "height_base": 16.0, "height_high": 19.2, "source": "test parameter (+/-20%)", "confidence": "very low"}
+  },
+  "omitted_in_G0": ["other residential blocks", "trees / tree belts", "walls / fences", "footbridge over the road", "podiums and open ground floors", "terrain and lake"],
+  "tower_ids_note": "T1-T3 are model labels, not verified building numbers."
+}

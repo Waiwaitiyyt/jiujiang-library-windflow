@@ -1,0 +1,311 @@
+{
+  "buildings": [
+    {
+      "id": "LIB",
+      "group": "library",
+      "h_m": 27,
+      "n_vertices": 4,
+      "area_m2": 3758.0,
+      "input_winding": "CCW",
+      "duplicate_vertices": [],
+      "self_intersections": [],
+      "triangles": 12,
+      "open_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_triangles": 0,
+      "signed_volume_m3": 101466.0,
+      "volume_matches_area_x_h": true
+    },
+    {
+      "id": "T1",
+      "group": "towers",
+      "h_m": 78,
+      "n_vertices": 4,
+      "area_m2": 1257.0,
+      "input_winding": "CCW",
+      "duplicate_vertices": [],
+      "self_intersections": [],
+      "triangles": 12,
+      "open_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_triangles": 0,
+      "signed_volume_m3": 98046.0,
+      "volume_matches_area_x_h": true
+    },
+    {
+      "id": "T2",
+      "group": "towers",
+      "h_m": 78,
+      "n_vertices": 4,
+      "area_m2": 948.0,
+      "input_winding": "CCW",
+      "duplicate_vertices": [],
+      "self_intersections": [],
+      "triangles": 12,
+      "open_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_triangles": 0,
+      "signed_volume_m3": 73944.0,
+      "volume_matches_area_x_h": true
+    },
+    {
+      "id": "T3",
+      "group": "towers",
+      "h_m": 60,
+      "n_vertices": 4,
+      "area_m2": 954.0,
+      "input_winding": "CCW",
+      "duplicate_vertices": [],
+      "self_intersections": [],
+      "triangles": 12,
+      "open_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_triangles": 0,
+      "signed_volume_m3": 57240.0,
+      "volume_matches_area_x_h": true
+    },
+    {
+      "id": "S1",
+      "group": "opposite",
+      "h_m": 16,
+      "n_vertices": 4,
+      "area_m2": 2381.5,
+      "input_winding": "CCW",
+      "duplicate_vertices": [],
+      "self_intersections": [],
+      "triangles": 12,
+      "open_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_triangles": 0,
+      "signed_volume_m3": 38104.0,
+      "volume_matches_area_x_h": true
+    }
+  ],
+  "pairs": [
+    {
+      "a": "LIB",
+      "b": "T1",
+      "overlap": false,
+      "min_gap_m": 24.427
+    },
+    {
+      "a": "LIB",
+      "b": "T2",
+      "overlap": false,
+      "min_gap_m": 56.696
+    },
+    {
+      "a": "LIB",
+      "b": "T3",
+      "overlap": false,
+      "min_gap_m": 68.0
+    },
+    {
+      "a": "LIB",
+      "b": "S1",
+      "overlap": false,
+      "min_gap_m": 87.281
+    },
+    {
+      "a": "T1",
+      "b": "T2",
+      "overlap": false,
+      "min_gap_m": 32.14
+    },
+    {
+      "a": "T1",
+      "b": "T3",
+      "overlap": false,
+      "min_gap_m": 91.529
+    },
+    {
+      "a": "T1",
+      "b": "S1",
+      "overlap": false,
+      "min_gap_m": 81.377
+    },
+    {
+      "a": "T2",
+      "b": "T3",
+      "overlap": false,
+      "min_gap_m": 36.0
+    },
+    {
+      "a": "T2",
+      "b": "S1",
+      "overlap": false,
+      "min_gap_m": 138.993
+    },
+    {
+      "a": "T3",
+      "b": "S1",
+      "overlap": false,
+      "min_gap_m": 197.438
+    }
+  ],
+  "patches": [
+    {
+      "id": "L_front",
+      "rect": [
+        -25,
+        0,
+        29,
+        37
+      ],
+      "size_m": [
+        25,
+        8
+      ],
+      "centre": [
+        -12.5,
+        33.0
+      ],
+      "overlaps_buildings": []
+    },
+    {
+      "id": "O_across",
+      "rect": [
+        -25,
+        0,
+        80,
+        88
+      ],
+      "size_m": [
+        25,
+        8
+      ],
+      "centre": [
+        -12.5,
+        84.0
+      ],
+      "overlaps_buildings": []
+    },
+    {
+      "id": "F_edge",
+      "rect": [
+        -35,
+        -15,
+        103,
+        115
+      ],
+      "size_m": [
+        20,
+        12
+      ],
+      "centre": [
+        -25.0,
+        109.0
+      ],
+      "overlaps_buildings": []
+    },
+    {
+      "id": "F_centre",
+      "rect": [
+        -82,
+        -62,
+        159,
+        179
+      ],
+      "size_m": [
+        20,
+        20
+      ],
+      "centre": [
+        -72.0,
+        169.0
+      ],
+      "overlaps_buildings": []
+    },
+    {
+      "id": "L_back",
+      "rect": [
+        -20,
+        0,
+        -57,
+        -45
+      ],
+      "size_m": [
+        20,
+        12
+      ],
+      "centre": [
+        -10.0,
+        -51.0
+      ],
+      "overlaps_buildings": []
+    }
+  ],
+  "bbox": [
+    -37.0,
+    168.0,
+    -108.0,
+    131.0,
+    0.0,
+    78.0
+  ],
+  "errors": [],
+  "warnings": [],
+  "ok": true,
+  "passages_lt_60m": [
+    {
+      "a": "LIB",
+      "b": "T1",
+      "overlap": false,
+      "min_gap_m": 24.427,
+      "cells_at_dx": [
+        97.708,
+        32.569
+      ],
+      "dx_m": [
+        0.25,
+        0.75
+      ],
+      "ok_10_cells_at_coarse_dx": true
+    },
+    {
+      "a": "LIB",
+      "b": "T2",
+      "overlap": false,
+      "min_gap_m": 56.696,
+      "cells_at_dx": [
+        226.784,
+        75.595
+      ],
+      "dx_m": [
+        0.25,
+        0.75
+      ],
+      "ok_10_cells_at_coarse_dx": true
+    },
+    {
+      "a": "T1",
+      "b": "T2",
+      "overlap": false,
+      "min_gap_m": 32.14,
+      "cells_at_dx": [
+        128.56,
+        42.853
+      ],
+      "dx_m": [
+        0.25,
+        0.75
+      ],
+      "ok_10_cells_at_coarse_dx": true
+    },
+    {
+      "a": "T2",
+      "b": "T3",
+      "overlap": false,
+      "min_gap_m": 36.0,
+      "cells_at_dx": [
+        144.0,
+        48.0
+      ],
+      "dx_m": [
+        0.25,
+        0.75
+      ],
+      "ok_10_cells_at_coarse_dx": true
+    }
+  ]
+}
