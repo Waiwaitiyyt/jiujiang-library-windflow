@@ -1,0 +1,13 @@
+{
+  "zoom": 18,
+  "tile_x0": 215526,
+  "tile_y0": 108389,
+  "width_px": 3584,
+  "height_px": 3328,
+  "west": 115.97991943359375,
+  "north": 29.720259280583466,
+  "east": 115.9991455078125,
+  "south": 29.704753721672635,
+  "projection": "EPSG:3857 tiles; pixel (u,v) -> tile coords (tx0 + u/256, ty0 + v/256)",
+  "source": "Esri World Imagery (Maxar et al.), fetched 2026-12-14, visual reference only"
+}

@@ -1,0 +1,32 @@
+{
+  "_comment": "Inputs for the G1 site model (scripts/build_g1.py). Every manual decision is listed here with its evidence.",
+  "library_osm_way": "264303343",
+  "road_name": "庐山南路",
+  "road_fit_half_length_m": 300,
+  "explicit_radius_m": 320,
+  "tall_building_radius_m": 700,
+  "tall_building_min_h_m": 40,
+  "min_footprint_m2": 25,
+  "simplify_tolerance_m": 0.75,
+  "default_storey_m": 3.0,
+  "missing_height_rule": "median CMAB height of buildings within 80 m that have a height; else 18 m (6 storeys)",
+  "height_overrides": {
+    "_comment": "keyed by CMAB merged_id (stable). Evidence: Google z19 shadow of the northernmost tower (CMAB 423) = 65 m; sun elevation 47-51 deg calibrated on the 32-storey OSM-tagged 名湖广场 tower (shadow ~80 m) -> 70-80 m; task book cites 26 storeys for 中基学府. All five slabs share the same high-rise roof form in the imagery.",
+    "towers_cmab_merged_ids": [11519, 11883, 11517, 11514, 11513],
+    "towers_note": "CMAB heights 30.6/22.9/24.5/None/None m; 11519 shadow 65 m (direct); gap 11517->11519 (41 m) fully shadowed -> >= 45 m; 11883 shows tall facade lean in z19 imagery; 11513/11514 have no CMAB height/age (likely post-2020 construction) and cast deep shadows",
+    "towers_h_m": 78.0,
+    "towers_range_m": [66.0, 90.0],
+    "library_h_m": 24.0,
+    "library_range_m": [17.0, 30.0],
+    "library_evidence": "CMAB 16 m; north-facade shadow 15-20 m x tan(47-51 deg) = 17-25 m; public record 7 storeys (task book ref 2) -> up to ~28 m"
+  },
+  "osm_levels_override": "OSM building:levels x 3.0 m replaces CMAB height for buildings whose centroid lies inside a tagged OSM footprint (e.g. 名湖广场 32 storeys)",
+  "patches_rel": {
+    "_comment": "Defined in the local frame after inspecting geometry/g1_preview.png; x along 庐山南路 (+x = ESE), y towards the school/sports field (+y = NNE).",
+    "L_front":  [-25, 0, 26, 34],
+    "O_across": [-35, -10, 87, 95],
+    "F_edge":   [-50, -30, 103, 115],
+    "F_centre": [-85, -65, 165, 185],
+    "L_back":   [-10, 10, -45, -35]
+  }
+}

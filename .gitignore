@@ -16,3 +16,8 @@ __pycache__/
 *.pyc
 .env
 input/fetched/cache/
+# third-party imagery (Google/Bing/Esri tiles): not redistributable, rebuild with scripts/fetch_map.py
+input/fetched/*.png
+geometry/g1_preview.png
+# CMAB clip: rebuild with scripts/extract_cmab.py (dataset licence to be confirmed before redistribution)
+input/fetched/cmab_site.json

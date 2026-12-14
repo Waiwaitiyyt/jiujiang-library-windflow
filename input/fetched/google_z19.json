@@ -1,0 +1,13 @@
+{
+  "zoom": 19,
+  "tile_x0": 431059,
+  "tile_y0": 216784,
+  "width_px": 3584,
+  "height_px": 3328,
+  "west": 115.98472595214844,
+  "north": 29.716681287231072,
+  "east": 115.99433898925781,
+  "south": 29.70892853078936,
+  "projection": "EPSG:3857 tiles; pixel (u,v) -> tile coords (tx0 + u/256, ty0 + v/256)",
+  "source": "google imagery tiles, fetched 2026-12-14, visual reference only"
+}
