@@ -1,5 +1,5 @@
 # solver outputs and large binaries stay local
-results/
+results/**/*.npz
 *.sim
 *.sim~
 *.ccm
@@ -21,3 +21,22 @@ input/fetched/*.png
 geometry/g1_preview.png
 # CMAB clip: rebuild with scripts/extract_cmab.py (dataset licence to be confirmed before redistribution)
 input/fetched/cmab_site.json
+# Abaqus/CFD case files (regenerate with scripts/abaqus_cfd.py build; results summarised in results/*/summary.json)
+cases/*/*.inp
+cases/*/*.odb
+cases/*/*.dat
+cases/*/*.sta
+cases/*/*.msg
+cases/*/*.com
+cases/*/*.ipm
+cases/*/*.prt
+cases/*/*_fields.npz
+cases/*/grid.npz
+cases/*/run.log
+cases/*/run_P0.log
+cases/*/*.SMA*
+cases/*/*.cid
+cases/*/*.tmp
+cases/*/*.lck
+cases/*/*.sim
+cases/*/run_summary.txt.tmp
