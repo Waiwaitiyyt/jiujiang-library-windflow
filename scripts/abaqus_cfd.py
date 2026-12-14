@@ -134,19 +134,33 @@ def build(args):
         zc = 0.5 * (zs[1:] + zs[:-1])
         XX, YY = np.meshgrid(xc, yc, indexing="ij")
         P = np.column_stack([XX.ravel(), YY.ravel()])
-        for poly, b in zip(sn, blds):
+        def footprint_cols(poly):
             pa = np.array(poly)
             sel = (P[:, 0] >= pa[:, 0].min()) & (P[:, 0] <= pa[:, 0].max()) & (P[:, 1] >= pa[:, 1].min()) & (P[:, 1] <= pa[:, 1].max())
-            if not sel.any():
-                continue
             inside = np.zeros(len(P), bool)
-            inside[sel] = Path(pa).contains_points(P[sel])
-            col = inside.reshape(nx, ny)
-            kk = zc < b["h"]
-            solid[col[:, :, None] & kk[None, None, :]] = True
+            if sel.any():
+                inside[sel] = Path(pa).contains_points(P[sel])
+            return inside.reshape(nx, ny)
+
+        # vertical extent follows windlib.geometry.building_solid: decks/lintels
+        # occupy z0 <= z < h (open underneath); a stepped building is the base
+        # footprint up to `shoulder` plus the `upper` footprint up to h
+        for poly, b in zip(sn, blds):
+            z_lo = b.get("z0", 0.0)
+            if "upper" in b:
+                upper_sn = [to_wind_frame(x, y, v) for x, y in b["upper"]]
+                layers = [(poly, z_lo, b["shoulder"]), (upper_sn, b["shoulder"], b["h"])]
+            else:
+                layers = [(poly, z_lo, b["h"])]
+            for ring, z0_, z1_ in layers:
+                col = footprint_cols(ring)
+                if col.any():
+                    kk = (zc >= z0_) & (zc < z1_)
+                    solid[col[:, :, None] & kk[None, None, :]] = True
     fluid = ~solid
 
-    case_id = "%s_G1_%s_U%s_%s%s" % (args.case, relative_case_tag(delta), ("%g" % a["Uref_m_s"]).replace(".", "p"), args.level, "" if args.no_rough else "_RL") + (("_" + args.tag) if args.tag else "")
+    geo_tag = {"G1_reviewed": "G1R", "G1_cmab_osm": "G1"}.get(site["model"], site["model"])
+    case_id = "%s_%s_%s_U%s_%s%s" % (args.case, geo_tag, relative_case_tag(delta), ("%g" % a["Uref_m_s"]).replace(".", "p"), args.level, "" if args.no_rough else "_RL") + (("_" + args.tag) if args.tag else "")
     d = path("cases", case_id)
     if os.path.exists(d) and any(f.endswith((".odb", ".sta", ".msg", ".npz")) and not f == "grid.npz" for f in os.listdir(d)):
         sys.exit("ABORT: %s already holds solver output" % d)
