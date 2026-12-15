@@ -1,0 +1,44 @@
+{
+ "case_id": "P1_G1R_REL_p000_U4_Mc_RL_WS",
+ "case": "P1",
+ "level": "Mc",
+ "delta_deg": 0.0,
+ "flow_vector_local": [
+  -1.0,
+  0.0,
+  0.0
+ ],
+ "beta_deg_true": 93.818,
+ "wind_from_true_deg": 93.818,
+ "H_m": 96.0,
+ "domain_s": [
+  -1010.21,
+  1787.0
+ ],
+ "domain_n": [
+  -776.0100000000001,
+  806.4899999999999
+ ],
+ "z_top": 576.0,
+ "cells_total": 2640000,
+ "cells_fluid": 2565632,
+ "grid": [
+  240,
+  200,
+  55
+ ],
+ "dx_min": 3.0,
+ "dy_min": 3.0,
+ "dz_min": 0.5,
+ "u_star": 0.4637855985362015,
+ "U_top": 8.552433989190527,
+ "Cmu_model": 0.0845,
+ "rough_layer_BX": -0.2438621931384328,
+ "rough_cells": 39840,
+ "notes": [
+  "RNG k-eps (Abaqus/CFD has no standard k-eps); k = u*^2/sqrt(Cmu_RNG)",
+  "smooth walls: Abaqus/CFD 6.14 has no rough-wall function (z0 only enters via the inlet profile)",
+  "top: prescribed U(z_top) and zero vertical velocity; sides: symmetry (zero normal velocity)",
+  "P0 uses a 40 m wide, 4-cell slab with symmetry sides: same streamwise and vertical grid as P1"
+ ]
+}

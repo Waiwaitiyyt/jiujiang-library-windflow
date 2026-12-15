@@ -206,7 +206,7 @@ def build(args):
         sg = np.load(os.path.join(sd, "grid.npz"))
         if not all(np.array_equal(sg[n_], arr) for n_, arr in (("xs", xs), ("ys", ys), ("zs", zs), ("solid", solid))):
             sys.exit("ABORT: grid of %s differs - warm start needs an identical mesh" % args.init_from)
-        sf = np.load(os.path.join(sd, args.init_from + "_fields.npz"))
+        sf = np.load(os.path.join(sd, args.init_from + (args.init_fields or "_fields.npz")))
         init = {"V": dict(zip(sf["labels"].tolist(), sf["V"].tolist())),
                 "TURBKE": dict(zip(sf["labels_k"].tolist(), sf["TURBKE"].tolist())),
                 "TURBEPS": dict(zip(sf["labels_e"].tolist(), sf["TURBEPS"].tolist()))}
@@ -339,7 +339,7 @@ def write_inp(fn, case_id, xs, ys, zs, fluid, U, k, eps, Utop, flow, mcfg, case,
         f.write("*Step, name=RANS\n*CFD, INCOMPRESSIBLE NAVIER STOKES, STEADY STATE\n%d\n" % (iters or sol["max_iterations"][case]))
         f.write("*Momentum Equation Solver, type=ILUFGMRES, convergence=ON\n%s\n" % sol["momentum"])
         f.write("*Turbulence Equation Solver, type=ILUFGMRES, convergence=ON\n%s\n" % sol["turbulence_solver"])
-        f.write("*Pressure Equation Solver, convergence=ON\n%s\n" % sol["pressure"])
+        f.write("*Pressure Equation Solver, type=AMG, convergence=ON\n%s\n%s\n" % (sol["pressure"], sol["pressure_smoother"]))
         f.write("*Turbulence Model, type=%s\n" % sol["turbulence"])
         if rough.any():
             f.write("*Dload\nROUGH, BX, %.6g\n" % bx)
@@ -612,6 +612,7 @@ def main():
     b.add_argument("--tag", default="", help="suffix for the case id (sensitivity variants)")
     b.add_argument("--init-from", default="", help="warm start from this case's final fields (identical mesh required)")
     b.add_argument("--iters", type=int, default=None, help="override max iterations")
+    b.add_argument("--init-fields", default="", help="fields file suffix of the init case, e.g. _fields_f0360.npz")
     b.add_argument("--dry", action="store_true", help="only report grid size, write nothing")
     b.add_argument("--out-freq", type=int, default=None, help="override field-output frequency (iterations)")
     p = sub.add_parser("post")

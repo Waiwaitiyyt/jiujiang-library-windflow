@@ -1,5 +1,7 @@
 # P1 · G1R base case, along-street wind (δ = 0) — coarse pilot
 
+> **Superseded for ΔK.** The continuation runs show that L_front oscillates with a period of about 50 iterations (K 0.60–1.01 at 1.5 m). The iteration-1500 snapshot below caught a dip. Use the window statistics in `../P1_G1R_REL_p000_U4_Mc_RL_WS2_monitor/NOTES.md`: ΔK(1.5 m) mean −0.045, median +0.033, so the sign is not resolved; ΔK_F +0.22, which is robust.
+
 Case `P1_G1R_REL_p000_U4_Mc_RL`. Geometry: reviewed G1 (bd84a0d), 117 solids, voxelised. Wind from 93.8° true (ESE, along 庐山南路, blowing towards −x), U10 = 4 m/s, z0 = 0.30 m. Abaqus/CFD 6.14 steady RNG k-ε, 2.57 M cells (Mc: 3 m core, first cell 0.5 m), 1500 iterations on 16 cores, 8.1 h wall time. Inflow emulates the unresolved upstream roughness with a 1.06 m momentum-sink layer outside the explicit block; P0 on the same grid passed.
 
 ## Checks against task book 6.2
