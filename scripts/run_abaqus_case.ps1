@@ -18,4 +18,10 @@ Push-Location $root
 try {
     & $abq python scripts\abaqus_odb_extract.py "cases\$CaseId" $CaseId *>> (Join-Path $dir run_summary.txt)
     & $py -X utf8 -B scripts\abaqus_cfd.py post --case-id $CaseId *>> (Join-Path $dir run_summary.txt)
+    if ($CaseId -notlike 'P0_*') {
+        # task book 6.2 window test on the patch velocities of every saved frame
+        & $py -X utf8 -B scripts\abaqus_cfd.py monitor --case-id $CaseId --prepare *>> (Join-Path $dir run_summary.txt)
+        & $abq python scripts\abaqus_odb_extract.py "cases\$CaseId" $CaseId monitor *>> (Join-Path $dir run_summary.txt)
+        & $py -X utf8 -B scripts\abaqus_cfd.py monitor --case-id $CaseId *>> (Join-Path $dir run_summary.txt)
+    }
 } finally { Pop-Location }

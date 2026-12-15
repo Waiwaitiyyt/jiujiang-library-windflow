@@ -12,6 +12,25 @@ from odbAccess import openOdb
 case_dir, case_id = sys.argv[1], sys.argv[2]
 odb = openOdb(os.path.join(case_dir, case_id + ".odb"), readOnly=True)
 step = odb.steps[odb.steps.keys()[-1]]
+if len(sys.argv) > 3 and sys.argv[3] == "monitor":
+    # velocity of the patch-stencil elements (monitor_labels.npy) in every frame
+    want = np.load(os.path.join(case_dir, "monitor_labels.npy"))
+    frames, vals = [], []
+    for fr in step.frames:
+        if "V" not in fr.fieldOutputs.keys():
+            continue
+        fo = fr.fieldOutputs["V"]
+        lab = np.concatenate([np.array(b.elementLabels) for b in fo.bulkDataBlocks])
+        dat = np.concatenate([np.array(b.data) for b in fo.bulkDataBlocks])
+        o = np.argsort(lab)
+        idx = o[np.searchsorted(lab[o], want)]
+        frames.append(fr.frameValue)
+        vals.append(dat[idx])
+    np.savez_compressed(os.path.join(case_dir, case_id + "_monitor.npz"), labels=want,
+                        frames=np.array(frames), V=np.array(vals))
+    print("monitor: %d frames x %d elements" % (len(frames), len(want)))
+    odb.close()
+    sys.exit(0)
 if len(sys.argv) > 3:
     want = float(sys.argv[3])
     fr = [f for f in step.frames if abs(f.frameValue - want) < 0.5][0]

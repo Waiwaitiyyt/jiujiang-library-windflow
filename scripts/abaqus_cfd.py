@@ -158,6 +158,10 @@ def build(args):
                     kk = (zc >= z0_) & (zc < z1_)
                     solid[col[:, :, None] & kk[None, None, :]] = True
     fluid = ~solid
+    if args.dry:
+        print(json.dumps({"level": args.level, "grid": [nx, ny, nz], "cells_total": int(nx * ny * nz), "cells_fluid": int(fluid.sum()),
+                          "est_RAM_GB_at_7kB_per_cell": round(fluid.sum() * 7e3 / 1e9, 1), "dz_first": float(zs[1])}))
+        return
 
     geo_tag = {"G1_reviewed": "G1R", "G1_cmab_osm": "G1"}.get(site["model"], site["model"])
     case_id = "%s_%s_%s_U%s_%s%s" % (args.case, geo_tag, relative_case_tag(delta), ("%g" % a["Uref_m_s"]).replace(".", "p"), args.level, "" if args.no_rough else "_RL") + (("_" + args.tag) if args.tag else "")
@@ -177,12 +181,13 @@ def build(args):
 
     # unresolved-roughness momentum sink (see config rough_layer)
     rl = dict(mcfg["rough_layer"])
+    rl["h_m"] = lv.get("rough_h_m", rl["h_m"])                         # P0-calibrated per mesh level
     if args.rough_h is not None:
         rl["h_m"] = args.rough_h
     rough = np.zeros_like(fluid)
     bx = 0.0
     if not args.no_rough:
-        nk = int(np.searchsorted(zs, rl["h_m"] + 1e-6)) - 1          # cells whose top <= h_m
+        nk = int(np.argmin(np.abs(zs[1:] - rl["h_m"]))) + 1          # cell layers whose top is nearest h_m (same physical depth on every level)
         depth = float(zs[nk])
         if args.case == "P0":
             cols = np.ones((nx, ny), bool)
@@ -195,7 +200,18 @@ def build(args):
         rho = flow["fluid"]["rho_kg_m3"]
         f_vol = (rho * us ** 2 - rl["tau_smooth_Pa"]) / depth
         bx = -(f_vol / rho if rl["dload_is_per_unit_mass"] else f_vol)
-    write_inp(os.path.join(d, case_id + ".inp"), case_id, xs, ys, zs, fluid, U, k, eps, Utop, flow, mcfg, args.case, rough, bx)
+    init = None
+    if args.init_from:
+        sd = path("cases", args.init_from)
+        sg = np.load(os.path.join(sd, "grid.npz"))
+        if not all(np.array_equal(sg[n_], arr) for n_, arr in (("xs", xs), ("ys", ys), ("zs", zs), ("solid", solid))):
+            sys.exit("ABORT: grid of %s differs - warm start needs an identical mesh" % args.init_from)
+        sf = np.load(os.path.join(sd, args.init_from + "_fields.npz"))
+        init = {"V": dict(zip(sf["labels"].tolist(), sf["V"].tolist())),
+                "TURBKE": dict(zip(sf["labels_k"].tolist(), sf["TURBKE"].tolist())),
+                "TURBEPS": dict(zip(sf["labels_e"].tolist(), sf["TURBEPS"].tolist()))}
+    write_inp(os.path.join(d, case_id + ".inp"), case_id, xs, ys, zs, fluid, U, k, eps, Utop, flow, mcfg, args.case, rough, bx,
+              init=init, iters=args.iters, out_freq=args.out_freq)
     np.savez_compressed(os.path.join(d, "grid.npz"), xs=xs, ys=ys, zs=zs, solid=solid)
     meta = {"case_id": case_id, "case": args.case, "level": args.level, "delta_deg": delta, "flow_vector_local": v,
             "beta_deg_true": site["axis_x_azimuth_deg_true"],
@@ -218,7 +234,7 @@ def _fmt_ids(ids, per=16):
     return "\n".join(", ".join(str(i) for i in ids[j:j + per]) for j in range(0, len(ids), per)) + "\n"
 
 
-def write_inp(fn, case_id, xs, ys, zs, fluid, U, k, eps, Utop, flow, mcfg, case, rough, bx):
+def write_inp(fn, case_id, xs, ys, zs, fluid, U, k, eps, Utop, flow, mcfg, case, rough, bx, init=None, iters=None, out_freq=None):
     nx, ny, nz = fluid.shape
     sol = mcfg["solver"]
     NX1, NY1 = nx + 1, ny + 1
@@ -298,13 +314,29 @@ def write_inp(fn, case_id, xs, ys, zs, fluid, U, k, eps, Utop, flow, mcfg, case,
         f.write("*Fluid Section, elset=ALL\nAIR\n")
         f.write("*Material, name=AIR\n*Density\n%g,\n*Viscosity\n%g\n" % (fl["rho_kg_m3"], fl["rho_kg_m3"] * fl["nu_m2_s"]))
         f.write("*Initial Conditions, type=DENSITY, ELEMENT AVERAGE\nALL, %g\n" % fl["rho_kg_m3"])
-        f.write("*Initial Conditions, type=VELOCITY, ELEMENT AVERAGE\n")
-        f.write("".join("L%03d, 1, %.5f\nL%03d, 2, 0.\nL%03d, 3, 0.\n" % (kk, U[kk], kk, kk) for kk in range(nz)))
-        f.write("*Initial Conditions, type=TURBKE, ELEMENT AVERAGE\nALL, %.6g\n" % k[0])
-        f.write("*Initial Conditions, type=TURBEPS, ELEMENT AVERAGE\n")
-        f.write("".join("L%03d, %.6g\n" % (kk, eps[kk]) for kk in range(nz)))
+        if init is None:
+            f.write("*Initial Conditions, type=VELOCITY, ELEMENT AVERAGE\n")
+            f.write("".join("L%03d, 1, %.5f\nL%03d, 2, 0.\nL%03d, 3, 0.\n" % (kk, U[kk], kk, kk) for kk in range(nz)))
+            f.write("*Initial Conditions, type=TURBKE, ELEMENT AVERAGE\nALL, %.6g\n" % k[0])
+            f.write("*Initial Conditions, type=TURBEPS, ELEMENT AVERAGE\n")
+            f.write("".join("L%03d, %.6g\n" % (kk, eps[kk]) for kk in range(nz)))
+        else:
+            # warm start: element-by-element values from a finished run on the identical mesh.
+            # Split into many keyword blocks: one huge block trips an internal .sim
+            # dataset size assertion (SMASimDataset blockSz <= iosz) on 2.5 M elements.
+            ids_all = eid.tolist()
+            CH = 50000
+            for c0 in range(0, len(ids_all), CH):
+                part = ids_all[c0:c0 + CH]
+                f.write("*Initial Conditions, type=VELOCITY, ELEMENT AVERAGE\n")
+                f.write("".join("%d, 1, %.6g\n%d, 2, %.6g\n%d, 3, %.6g\n" % (e, vx, e, vy, e, vz)
+                                for e in part for vx, vy, vz in [init["V"][e]]))
+                f.write("*Initial Conditions, type=TURBKE, ELEMENT AVERAGE\n")
+                f.write("".join("%d, %.6g\n" % (e, init["TURBKE"][e]) for e in part))
+                f.write("*Initial Conditions, type=TURBEPS, ELEMENT AVERAGE\n")
+                f.write("".join("%d, %.6g\n" % (e, init["TURBEPS"][e]) for e in part))
 
-        f.write("*Step, name=RANS\n*CFD, INCOMPRESSIBLE NAVIER STOKES, STEADY STATE\n%d\n" % sol["max_iterations"][case])
+        f.write("*Step, name=RANS\n*CFD, INCOMPRESSIBLE NAVIER STOKES, STEADY STATE\n%d\n" % (iters or sol["max_iterations"][case]))
         f.write("*Momentum Equation Solver, type=ILUFGMRES, convergence=ON\n%s\n" % sol["momentum"])
         f.write("*Turbulence Equation Solver, type=ILUFGMRES, convergence=ON\n%s\n" % sol["turbulence_solver"])
         f.write("*Pressure Equation Solver, convergence=ON\n%s\n" % sol["pressure"])
@@ -320,7 +352,7 @@ def write_inp(fn, case_id, xs, ys, zs, fluid, U, k, eps, Utop, flow, mcfg, case,
         f.write("SIDES, VELY, 0.\n")
         f.write("OUTLET, P, 0.\n")
         f.write("*Restart, write, frequency=0\n")
-        f.write("*Output, field, frequency=%d\n*Element Output\nV, TURBKE, TURBEPS, TURBNU\n*Node Output\nPRESSURE\n" % sol["output_frequency"])
+        f.write("*Output, field, frequency=%d\n*Element Output\nV, TURBKE, TURBEPS, TURBNU\n*Node Output\nPRESSURE\n" % (out_freq or sol["output_frequency"]))
         f.write("*Output, history, frequency=10\n*Surface Output, surface=INLET\nMASSFLOW\n*Surface Output, surface=OUTLET\nMASSFLOW\n")
         f.write("*Surface Output, surface=TOP\nMASSFLOW\n")
         f.write("*End Step\n")
@@ -427,6 +459,110 @@ def post(args):
     print(json.dumps(report, indent=1, ensure_ascii=False)[:4000])
 
 
+# ---------------------------------------------------------------- iteration monitor (task book 6.2)
+def patch_stencils(case_id):
+    """For every patch / height / sample point: the 8 trilinear (element label, weight)
+    pairs, or None when a stencil cell is solid (same rule as post)."""
+    meta = load("cases", case_id, "case_meta.json")
+    g = np.load(path("cases", case_id, "grid.npz"))
+    xs, ys, zs, solid = g["xs"], g["ys"], g["zs"], g["solid"]
+    nx, ny, nz = solid.shape
+    xc, yc, zc = 0.5 * (xs[1:] + xs[:-1]), 0.5 * (ys[1:] + ys[:-1]), 0.5 * (zs[1:] + zs[:-1])
+    site = load("config", "site_g1.json")
+    out = {}
+    for pid, rect in site["patches_xy_minmax"].items():
+        for z in site["heights_agl_m"]:
+            pts = []
+            for (x, y) in patch_points(rect, 1.0):
+                s, n = to_wind_frame(x, y, meta["flow_vector_local"])
+                i = int(np.clip(np.searchsorted(xc, s) - 1, 0, nx - 2))
+                j = int(np.clip(np.searchsorted(yc, n) - 1, 0, ny - 2))
+                k = int(np.clip(np.searchsorted(zc, z) - 1, 0, nz - 2))
+                tx = float(np.clip((s - xc[i]) / (xc[i + 1] - xc[i]), 0, 1))
+                ty = float(np.clip((n - yc[j]) / (yc[j + 1] - yc[j]), 0, 1))
+                tz = float(np.clip((z - zc[k]) / (zc[k + 1] - zc[k]), 0, 1))
+                st = []
+                for di, wx in ((0, 1 - tx), (1, tx)):
+                    for dj, wy in ((0, 1 - ty), (1, ty)):
+                        for dk, wz in ((0, 1 - tz), (1, tz)):
+                            w = wx * wy * wz
+                            if w > 0:
+                                st.append((1 + (i + di) + nx * ((j + dj) + ny * (k + dk)), w, solid[i + di, j + dj, k + dk]))
+                pts.append(None if any(sd for _, _, sd in st) else [(lab, w) for lab, w, _ in st])
+            out[(pid, z)] = pts
+    return out
+
+
+def monitor(args):
+    d = path("cases", args.case_id)
+    st = patch_stencils(args.case_id)
+    if args.prepare:
+        labels = sorted({lab for pts in st.values() for p in pts if p for lab, _ in p})
+        np.save(os.path.join(d, "monitor_labels.npy"), np.array(labels, dtype=np.int64))
+        print("wrote %d monitor labels" % len(labels))
+        return
+    mz = np.load(os.path.join(d, args.case_id + "_monitor.npz"))
+    labels, frames, V = mz["labels"], mz["frames"], mz["V"]           # V: (n_frames, n_labels, 3)
+    pos = {int(l): i for i, l in enumerate(labels)}
+    U10 = load("config", "flow.json")["abl"]["Uref_m_s"]
+    series = {}
+    for key, pts in st.items():
+        ks = []
+        for f in range(len(frames)):
+            uh = [math.hypot(*sum(w * V[f, pos[lab], :2] for lab, w in p)) for p in pts if p]
+            ks.append(float(np.mean(uh)) / U10 if uh else float("nan"))
+        series[key] = np.array(ks)
+    it = frames.astype(float)
+    N, W = it.max(), args.window
+    last = (it > N - W) & (it <= N)
+    prev = (it > N - 2 * W) & (it <= N - W)
+    rows, ok = [], True
+    for (pid, z), ks in series.items():
+        m1, m0 = float(ks[last].mean()), float(ks[prev].mean())
+        sd = float(ks[last].std())
+        passed = abs(m1 - m0) < args.tol
+        ok &= passed
+        rows.append({"patch_id": pid, "z_agl_m": z, "K_window_last": m1, "K_window_prev": m0, "diff": m1 - m0,
+                     "std_last": sd, "min_last": float(ks[last].min()), "max_last": float(ks[last].max()), "pass": passed})
+    dk = series[("L_front", 1.5)] - series[("O_across", 1.5)]
+    dkf = series[("L_front", 1.5)] - series[("F_edge", 1.5)]
+    rep = {"case_id": args.case_id, "frames": it.tolist(), "window": W, "tol_K": args.tol,
+           "frames_in_last_window": int(last.sum()), "frames_in_prev_window": int(prev.sum()),
+           "criterion": "|mean(last window) - mean(previous window)| < 0.01 U10 for every patch and height (task book 6.2)",
+           "all_pass": bool(ok), "rows": rows,
+           "DeltaK_1p5m": {"last": float(dk[last].mean()), "prev": float(dk[prev].mean()), "std_last": float(dk[last].std())},
+           "DeltaK_F_1p5m": {"last": float(dkf[last].mean()), "prev": float(dkf[prev].mean()), "std_last": float(dkf[last].std())},
+           "series": {"%s@%g" % k: v.tolist() for k, v in series.items()}}
+    out = path("results", args.case_id + "_monitor")
+    if os.path.exists(out):
+        sys.exit("ABORT: %s exists - results are never overwritten" % out)
+    os.makedirs(out)
+    with open(os.path.join(out, "monitor.json"), "w", encoding="utf-8") as f:
+        json.dump(rep, f, indent=1)
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    fig, axs = plt.subplots(2, 2, figsize=(13, 8), dpi=100, sharex=True)
+    for ax, z in zip(axs.flat, (1.5, 5, 10, 15)):
+        for pid in ("L_front", "O_across", "F_edge", "F_centre", "L_back"):
+            ax.plot(it, series[(pid, z)], label=pid, lw=1.2)
+        ax.axvspan(N - W, N, color="0.9")
+        ax.axvspan(N - 2 * W, N - W, color="0.95")
+        ax.set_title("z = %g m" % z)
+        ax.set_ylabel("K = Uh / U10")
+        ax.grid(alpha=0.3)
+    axs[1, 0].set_xlabel("iteration")
+    axs[1, 1].set_xlabel("iteration")
+    axs[0, 0].legend(fontsize=8)
+    fig.suptitle("%s: patch K vs iteration (shaded: last two %d-iteration windows)" % (args.case_id, W))
+    fig.tight_layout()
+    fig.savefig(os.path.join(out, "monitor.png"))
+    plt.close(fig)
+    print("all_pass=%s  DeltaK(1.5 m) last=%.4f prev=%.4f std=%.4f" % (ok, rep["DeltaK_1p5m"]["last"], rep["DeltaK_1p5m"]["prev"], rep["DeltaK_1p5m"]["std_last"]))
+    for r in rows:
+        print("%-9s %5g last %.4f prev %.4f diff %+.4f std %.4f %s" % (r["patch_id"], r["z_agl_m"], r["K_window_last"], r["K_window_prev"], r["diff"], r["std_last"], "" if r["pass"] else "FAIL"))
+
+
 def figures(out, meta, site, xs, ys, zs, xc, yc, zc, V, solid, U10):
     import matplotlib
     matplotlib.use("Agg")
@@ -474,13 +610,22 @@ def main():
     b.add_argument("--no-rough", action="store_true", help="omit the unresolved-roughness momentum sink")
     b.add_argument("--rough-h", type=float, default=None, help="override rough_layer.h_m")
     b.add_argument("--tag", default="", help="suffix for the case id (sensitivity variants)")
+    b.add_argument("--init-from", default="", help="warm start from this case's final fields (identical mesh required)")
+    b.add_argument("--iters", type=int, default=None, help="override max iterations")
+    b.add_argument("--dry", action="store_true", help="only report grid size, write nothing")
+    b.add_argument("--out-freq", type=int, default=None, help="override field-output frequency (iterations)")
     p = sub.add_parser("post")
     p.add_argument("--case-id", required=True)
     p.add_argument("--fields-suffix", default="", help="e.g. _fields_f1250.npz for an earlier ODB frame")
     p.add_argument("--out-suffix", default="", help="results folder suffix, e.g. _f1250")
     p.add_argument("--no-figures", action="store_true")
+    m = sub.add_parser("monitor")
+    m.add_argument("--case-id", required=True)
+    m.add_argument("--prepare", action="store_true", help="write monitor_labels.npy for abaqus_odb_extract.py ... monitor")
+    m.add_argument("--window", type=int, default=200)
+    m.add_argument("--tol", type=float, default=0.01, help="K tolerance (= 0.01 U10)")
     a = ap.parse_args()
-    build(a) if a.cmd == "build" else post(a)
+    {"build": build, "post": post, "monitor": monitor}[a.cmd](a)
 
 
 if __name__ == "__main__":

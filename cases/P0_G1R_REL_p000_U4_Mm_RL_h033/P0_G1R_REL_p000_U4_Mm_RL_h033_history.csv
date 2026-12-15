@@ -1,0 +1,4 @@
+region,output,time,value
+Surface INLET,MASSFLOW,600,209593
+Surface OUTLET,MASSFLOW,600,-209593
+Surface TOP,MASSFLOW,600,0
