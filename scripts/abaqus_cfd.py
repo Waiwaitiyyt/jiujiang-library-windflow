@@ -331,7 +331,7 @@ def post(args):
     d = path("cases", args.case_id)
     meta = load("cases", args.case_id, "case_meta.json")
     g = np.load(os.path.join(d, "grid.npz"))
-    fz = np.load(os.path.join(d, args.case_id + "_fields.npz"))
+    fz = np.load(os.path.join(d, args.case_id + (args.fields_suffix or "_fields.npz")))
     xs, ys, zs, solid = g["xs"], g["ys"], g["zs"], g["solid"]
     nx, ny, nz = solid.shape
     lab = fz["labels"].astype(np.int64) - 1
@@ -343,7 +343,7 @@ def post(args):
     V = Vf.reshape(nz, ny, nx, 3).transpose(2, 1, 0, 3)          # element id = 1 + i + nx*(j + ny*k)
     Kc = Kf.reshape(nz, ny, nx).transpose(2, 1, 0)
     xc, yc, zc = 0.5 * (xs[1:] + xs[:-1]), 0.5 * (ys[1:] + ys[:-1]), 0.5 * (zs[1:] + zs[:-1])
-    out = path("results", args.case_id)
+    out = path("results", args.case_id + (args.out_suffix or ""))
     if os.path.exists(out):
         sys.exit("ABORT: %s exists - results are never overwritten" % out)
     os.makedirs(out)
@@ -420,7 +420,8 @@ def post(args):
         if get("L_front") is not None and get("O_across") is not None:
             report["DeltaK_1p5m"] = get("L_front") - get("O_across")
             report["DeltaK_F_1p5m"] = get("L_front") - get("F_edge") if get("F_edge") is not None else None
-        figures(out, meta, site, xs, ys, zs, xc, yc, zc, V, solid, U10)
+        if not args.no_figures:
+            figures(out, meta, site, xs, ys, zs, xc, yc, zc, V, solid, U10)
     with open(os.path.join(out, "summary.json"), "w", encoding="utf-8") as f:
         json.dump(report, f, indent=1, ensure_ascii=False)
     print(json.dumps(report, indent=1, ensure_ascii=False)[:4000])
@@ -475,6 +476,9 @@ def main():
     b.add_argument("--tag", default="", help="suffix for the case id (sensitivity variants)")
     p = sub.add_parser("post")
     p.add_argument("--case-id", required=True)
+    p.add_argument("--fields-suffix", default="", help="e.g. _fields_f1250.npz for an earlier ODB frame")
+    p.add_argument("--out-suffix", default="", help="results folder suffix, e.g. _f1250")
+    p.add_argument("--no-figures", action="store_true")
     a = ap.parse_args()
     build(a) if a.cmd == "build" else post(a)
 
