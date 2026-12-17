@@ -56,7 +56,8 @@
           6.0
         ]
       ],
-      "dz_far": 40.0
+      "dz_far": 40.0,
+      "rough_h_m": 0.47
     }
   },
   "core_local": [
@@ -80,7 +81,8 @@
     "tau_smooth_Pa": 0.005,
     "h_selection": "P0 sensitivity 2026-12-14 (Mc): h=2.4 m FAIL (U 1.5 m +16.5 %), h=0.5 m FAIL (U 1.5 m -7 %), h=1.06 m PASS (|dU| <= 1 %, |dk| <= 8.5 %)",
     "dload_is_per_unit_mass": false,
-    "h_selection_Mm": "P0 Mm 2026-12-15: h=1.11 m FAIL (U 1.5 m +5.9 %, k -12.5 %), h=0.33 m FAIL (U -5.3 %), h=0.70 m PASS (|dU| <= 0.6 %, |dk| <= 6.0 %). The calibrated sink depth is about two near-ground cells on each level; every level is accepted only after its own P0 passes."
+    "h_selection_Mm": "P0 Mm 2026-12-15: h=1.11 m FAIL (U 1.5 m +5.9 %, k -12.5 %), h=0.33 m FAIL (U -5.3 %), h=0.70 m PASS (|dU| <= 0.6 %, |dk| <= 6.0 %). The calibrated sink depth is about two near-ground cells on each level; every level is accepted only after its own P0 passes.",
+    "h_selection_Mf": "P0 Mf 2026-12-18: h=0.47 m (scaled from Mm by the first-cell ratio) PASS at first try (|dU| <= 0.6 %, |dk| <= 4.1 %)."
   },
   "solver": {
     "turbulence": "RNG KEPSILON",
