@@ -42,3 +42,4 @@ cases/*/*.sim
 cases/*/run_summary.txt.tmp
 cases/**/*.npz
 cases/*/monitor_labels.npy
+cases/*/failed_*/
