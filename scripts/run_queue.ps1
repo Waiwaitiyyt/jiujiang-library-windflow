@@ -4,7 +4,9 @@
 param(
     [Parameter(Mandatory = $true)][string[]]$CaseIds,
     [int]$Cpus = 16,
-    [int]$MinFreeGB = 20
+    [int]$MinFreeGB = 20,
+    # wait until no solver and no other case wrapper is running, instead of stopping
+    [switch]$WaitForIdle
 )
 # pwsh -File passes "a,b,c" as one string
 $CaseIds = $CaseIds | ForEach-Object { $_ -split ',' } | Where-Object { $_ }
@@ -12,6 +14,13 @@ $root = Split-Path -Parent $PSScriptRoot
 $log = Join-Path $root "cases\queue.log"
 function Note($msg) { "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') $msg" | Add-Content $log }
 
+if ($WaitForIdle) {
+    Note "queue waiting for the running case to finish"
+    while ((Get-Process SMACfdMain -ErrorAction SilentlyContinue) -or
+           (Get-CimInstance Win32_Process -Filter "Name='pwsh.exe'" | Where-Object { $_.CommandLine -match 'run_abaqus_case\.ps1' })) {
+        Start-Sleep 60
+    }
+}
 Note "queue start: $($CaseIds -join ', ')"
 foreach ($id in $CaseIds) {
     $free = (Get-PSDrive (Split-Path -Qualifier $root).TrimEnd(':')).Free / 1GB

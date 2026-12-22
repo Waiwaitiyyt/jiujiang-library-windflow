@@ -33,11 +33,15 @@ All cases use the Mm mesh, 1000 iterations and field output every 10. The decks 
 | Case id | δ | Wind from (true) | State on 22 Dec 17:00 |
 |---|---|---|---|
 | `P1_G1R_REL_p030_U4_Mm_RL` | +30 | 123.8° (ESE–SE) | Running locally on 20 cpus, iteration 408 of 1000, solver end ≈ 14:00 on 23 Dec. The first 16-cpu attempt deadlocked; its files are in `cases/<id>/failed_cpus16_20261222/` (not in git). |
-| `P1_G1R_REL_m060_U4_Mm_RL` | −60 | 33.8° (NE) | to run on the HPC (a local deck exists but is not used) |
-| `P1_G1R_REL_p060_U4_Mm_RL` | +60 | 153.8° (SSE) | to run on the HPC |
-| `P1_G1R_REL_p180_U4_Mm_RL` | 180 | 273.8° (W) | to run on the HPC |
+| `P1_G1R_REL_m060_U4_Mm_RL` | −60 | 33.8° (NE) | queued locally (20 cpus) |
+| `P1_G1R_REL_p060_U4_Mm_RL` | +60 | 153.8° (SSE) | queued locally |
+| `P1_G1R_REL_p180_U4_Mm_RL` | 180 | 273.8° (W) | queued locally |
 
-The local queue (`scripts/run_queue.ps1`, log `cases/queue.log`) was stopped on 22 Dec at 17:20. Only p030 still runs locally, under its own wrapper. Nothing else starts here.
+The HPC handover was dropped on 22 Dec because the cluster has no Abaqus release that includes Abaqus/CFD. Everything runs on the local workstation.
+
+`scripts/run_queue.ps1 -WaitForIdle` (log `cases/queue.log`) waits for p030 to finish. It then runs m060, p060 and p180 one at a time. The expected end of the screen is about 28 Dec.
+
+The HPC sections below are kept in case another cluster with Abaqus 6.14 or 2016 becomes available.
 
 ### Kaya compatibility test (22 Dec 2026): m060, p060 and p180 have not been run
 
