@@ -37,7 +37,7 @@ All cases use the Mm mesh, 1000 iterations and field output every 10. The decks 
 | `P1_G1R_REL_p060_U4_Mm_RL` | +60 | 153.8° (SSE) | queued locally |
 | `P1_G1R_REL_p180_U4_Mm_RL` | 180 | 273.8° (W) | queued locally |
 
-The HPC handover was dropped on 22 Dec because the cluster has no Abaqus release that includes Abaqus/CFD. Everything runs on the local workstation.
+The HPC handover was dropped on 22 Dec: Kaya offers only Abaqus 2024 and 2025, which no longer include Abaqus/CFD (see the compatibility test below). Everything runs on the local workstation.
 
 `scripts/run_queue.ps1 -WaitForIdle` (log `cases/queue.log`) waits for p030 to finish. It then runs m060, p060 and p180 one at a time. The expected end of the screen is about 28 Dec.
 
@@ -49,7 +49,7 @@ UWA Kaya provides only Abaqus 2024 and 2025. A small P0 deck (Mc mesh, 20 iterat
 
 > Abaqus Error: SIMULIA has withdrawn Abaqus/CFD beginning with the Abaqus 2017 release.
 
-No direction case was submitted and there are no new flow results. The "to run on the HPC" entries above cannot be carried out on Kaya with these modules. The cases need an Abaqus release of 2016 or earlier (6.14-1 is the tested one), or a separate decision to change solver. A change of solver would also need its own P0 check and repeats of δ = 0 and δ = −30, because the ±0.06 band and the roughness-sink depth were obtained with Abaqus/CFD.
+No direction case was submitted and there are no new flow results. So these cases cannot be run on Kaya with these modules; they are now queued locally (see above). The cases need an Abaqus release of 2016 or earlier (6.14-1 is the tested one), or a separate decision to change solver. A change of solver would also need its own P0 check and repeats of δ = 0 and δ = −30, because the ±0.06 band and the roughness-sink depth were obtained with Abaqus/CFD.
 
 ## Running a case on the HPC
 
