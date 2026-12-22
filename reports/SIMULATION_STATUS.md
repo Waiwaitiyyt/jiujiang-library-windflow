@@ -39,6 +39,14 @@ All cases use the Mm mesh, 1000 iterations and field output every 10. The decks 
 
 The local queue (`scripts/run_queue.ps1`, log `cases/queue.log`) was stopped on 22 Dec at 17:20. Only p030 still runs locally, under its own wrapper. Nothing else starts here.
 
+### Kaya compatibility test (22 Dec 2026): m060, p060 and p180 have not been run
+
+UWA Kaya provides only Abaqus 2024 and 2025. A small P0 deck (Mc mesh, 20 iterations, built with `scripts/abaqus_cfd.py`) was submitted to both, on 4 cores. Both stopped before input processing with exit code 1:
+
+> Abaqus Error: SIMULIA has withdrawn Abaqus/CFD beginning with the Abaqus 2017 release.
+
+No direction case was submitted and there are no new flow results. The "to run on the HPC" entries above cannot be carried out on Kaya with these modules. The cases need an Abaqus release of 2016 or earlier (6.14-1 is the tested one), or a separate decision to change solver. A change of solver would also need its own P0 check and repeats of δ = 0 and δ = −30, because the ±0.06 band and the roughness-sink depth were obtained with Abaqus/CFD.
+
 ## Running a case on the HPC
 
 1. **Abaqus version.** The cluster needs an Abaqus release that still includes Abaqus/CFD (`*CFD` steps). The decks were written for and tested on 6.14-1. Abaqus/CFD was dropped from later releases, so check that `abaqus job=... ` accepts a `*CFD` step before submitting a long job.
