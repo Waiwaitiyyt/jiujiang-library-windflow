@@ -33,11 +33,11 @@ All cases use the Mm mesh, 1000 iterations and field output every 10. The decks 
 | Case id | δ | Wind from (true) | State on 22 Dec 17:00 |
 |---|---|---|---|
 | `P1_G1R_REL_p030_U4_Mm_RL` | +30 | 123.8° (ESE–SE) | Running locally on 20 cpus, iteration 408 of 1000, solver end ≈ 14:00 on 23 Dec. The first 16-cpu attempt deadlocked; its files are in `cases/<id>/failed_cpus16_20261222/` (not in git). |
-| `P1_G1R_REL_m060_U4_Mm_RL` | −60 | 33.8° (NE) | deck built locally, queued |
-| `P1_G1R_REL_p060_U4_Mm_RL` | +60 | 153.8° (SSE) | deck built locally, queued |
-| `P1_G1R_REL_p180_U4_Mm_RL` | 180 | 273.8° (W) | deck built locally, queued |
+| `P1_G1R_REL_m060_U4_Mm_RL` | −60 | 33.8° (NE) | to run on the HPC (a local deck exists but is not used) |
+| `P1_G1R_REL_p060_U4_Mm_RL` | +60 | 153.8° (SSE) | to run on the HPC |
+| `P1_G1R_REL_p180_U4_Mm_RL` | 180 | 273.8° (W) | to run on the HPC |
 
-The local queue is `scripts/run_queue.ps1` and logs to `cases/queue.log`. It starts m060, p060 and p180 one after another once p030 finishes. Stop it before running the same cases on the HPC.
+The local queue (`scripts/run_queue.ps1`, log `cases/queue.log`) was stopped on 22 Dec at 17:20. Only p030 still runs locally, under its own wrapper. Nothing else starts here.
 
 ## Running a case on the HPC
 
