@@ -16,6 +16,7 @@ K = Uh/U10, area-mean over each patch. The statistics are window statistics over
 | `P1_G1R_REL_p000_U4_Mm_RL` | Mm, 2 m | 0 | +0.060 (+0.056) | +0.15 to +0.23 | +0.33 | limit cycle, K 0.83–1.05 | `results/P1_G1R_REL_p000_U4_Mm_RL_monitor/NOTES.md` |
 | `P1_G1R_REL_p000_U4_Mf_RL` | Mf, 1.33 m | 0 | +0.005 (+0.015) | +0.08 to +0.15 | +0.31 | limit cycle, K 0.71–1.00 | `results/P1_G1R_REL_p000_U4_Mf_RL_monitor/NOTES.md` |
 | `P1_G1R_REL_m030_U4_Mm_RL` | Mm | −30 (63.8°, ENE) | +0.051 (+0.051) | +0.19 to +0.31 | +0.22 | steady | `results/P1_G1R_REL_m030_U4_Mm_RL_monitor/NOTES.md` |
+| `P1_G1R_REL_p030_U4_Mm_RL` | Mm | +30 (123.8°, SE) | −0.533 (−0.526) | −0.56 | −0.26 | frontage in the library's own lee; slow oscillation, period about 180 iterations | `results/P1_G1R_REL_p030_U4_Mm_RL_monitor/NOTES.md` |
 
 **Mesh study at δ = 0 (Mc, Mm, Mf)**
 - ΔK(1.5 m) is not mesh-independent: it oscillates with refinement and changes sign. The spread across the three meshes is ±0.06, which is used as the numerical band.
@@ -30,10 +31,10 @@ K = Uh/U10, area-mean over each patch. The statistics are window statistics over
 
 All cases use the Mm mesh, 1000 iterations and field output every 10. The decks are about 0.55–0.68 GB each, about 5.2–5.4 M cells. Each case needs about 40 GB of RAM and takes about 36 h on 16–20 cores of the local workstation (≈127 s per iteration). The ODB is about 14 GB.
 
-| Case id | δ | Wind from (true) | State on 22 Dec 17:00 |
+| Case id | δ | Wind from (true) | State on 23 Dec 15:45 |
 |---|---|---|---|
-| `P1_G1R_REL_p030_U4_Mm_RL` | +30 | 123.8° (ESE–SE) | Running locally on 20 cpus, iteration 408 of 1000, solver end ≈ 14:00 on 23 Dec. The first 16-cpu attempt deadlocked; its files are in `cases/<id>/failed_cpus16_20261222/` (not in git). |
-| `P1_G1R_REL_m060_U4_Mm_RL` | −60 | 33.8° (NE) | queued locally (20 cpus) |
+| `P1_G1R_REL_p030_U4_Mm_RL` | +30 | 123.8° (SE) | done 23 Dec 13:40 (20 cpus). The first 16-cpu attempt deadlocked; its files are in `cases/<id>/failed_cpus16_20261222/` (not in git). |
+| `P1_G1R_REL_m060_U4_Mm_RL` | −60 | 33.8° (NE) | running locally since 23 Dec 13:46 (20 cpus); iteration 63 at 15:45 |
 | `P1_G1R_REL_p060_U4_Mm_RL` | +60 | 153.8° (SSE) | queued locally |
 | `P1_G1R_REL_p180_U4_Mm_RL` | 180 | 273.8° (W) | queued locally |
 
