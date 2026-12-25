@@ -36,12 +36,12 @@ All cases use the Mm mesh, 1000 iterations and field output every 10. The decks 
 |---|---|---|---|
 | `P1_G1R_REL_p030_U4_Mm_RL` | +30 | 123.8° (SE) | done 23 Dec 13:40 (20 cpus). The first 16-cpu attempt deadlocked; its files are in `cases/<id>/failed_cpus16_20261222/` (not in git). |
 | `P1_G1R_REL_m060_U4_Mm_RL` | −60 | 33.8° (NE) | done 24 Dec 21:31 (20 cpus) |
-| `P1_G1R_REL_p060_U4_Mm_RL` | +60 | 153.8° (SSE) | running locally since 24 Dec 21:36 (20 cpus); iteration 86 at 00:30 on 25 Dec |
+| `P1_G1R_REL_p060_U4_Mm_RL` | +60 | 153.8° (SSE) | The first attempt (20 cpus) hung at iteration 126 (PETSc crash on rank 18); its files are in `failed_cpus20_20261225/`. Restarted from scratch on 25 Dec at 10:02 on 18 cpus, under the queue watchdog. |
 | `P1_G1R_REL_p180_U4_Mm_RL` | 180 | 273.8° (W) | queued locally |
 
 The HPC handover was dropped on 22 Dec: Kaya offers only Abaqus 2024 and 2025, which no longer include Abaqus/CFD (see the compatibility test below). Everything runs on the local workstation.
 
-`scripts/run_queue.ps1 -WaitForIdle` (log `cases/queue.log`) waits for p030 to finish. It then runs m060, p060 and p180 one at a time. The expected end of the screen is about 28 Dec.
+`scripts/run_queue.ps1` (log `cases/queue.log`) runs the cases one at a time. Since 25 Dec it has a watchdog: if `run.log` shows a PETSC ERROR and the `.sta` has not changed for 10 min, the case is killed, its outputs are moved to `failed_*`, and it restarts from scratch with the next cpu count (18, 20, 16, 22). The expected end of the screen is about 28 Dec.
 
 The HPC sections below are kept in case another cluster with Abaqus 6.14 or 2016 becomes available.
 
