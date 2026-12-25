@@ -43,3 +43,4 @@ cases/*/run_summary.txt.tmp
 cases/**/*.npz
 cases/*/monitor_labels.npy
 cases/*/failed_*/
+cases/*/queue_run.err
