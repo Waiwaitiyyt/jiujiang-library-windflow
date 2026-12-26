@@ -32,11 +32,11 @@ K = Uh/U10, area-mean over each patch. The statistics are window statistics over
 
 All cases use the Mm mesh, 1000 iterations and field output every 10. The decks are about 0.55–0.68 GB each, about 5.2–5.4 M cells. Each case needs about 40 GB of RAM and takes about 36 h on 16–20 cores of the local workstation (≈127 s per iteration). The ODB is about 14 GB.
 
-| Case id | δ | Wind from (true) | State on 25 Dec 00:30 |
+| Case id | δ | Wind from (true) | State on 26 Dec 22:00 |
 |---|---|---|---|
 | `P1_G1R_REL_p030_U4_Mm_RL` | +30 | 123.8° (SE) | done 23 Dec 13:40 (20 cpus). The first 16-cpu attempt deadlocked; its files are in `cases/<id>/failed_cpus16_20261222/` (not in git). |
 | `P1_G1R_REL_m060_U4_Mm_RL` | −60 | 33.8° (NE) | done 24 Dec 21:31 (20 cpus) |
-| `P1_G1R_REL_p060_U4_Mm_RL` | +60 | 153.8° (SSE) | The first attempt (20 cpus) hung at iteration 126 (PETSc crash on rank 18); its files are in `failed_cpus20_20261225/`. Restarted from scratch on 25 Dec at 10:02 on 18 cpus, under the queue watchdog. |
+| `P1_G1R_REL_p060_U4_Mm_RL` | +60 | 153.8° (SSE) | The first attempt (20 cpus) hung at iteration 126 (PETSc crash on rank 18); its files are in `failed_cpus20_20261225/`. Restarted from scratch on 25 Dec at 10:02 on 18 cpus; that attempt hung at iteration 452 and the watchdog caught it (outputs in `failed_cpus18_20261226_0208/`). Restarted automatically on 20 cpus at 02:08 on 26 Dec; at iteration 612 at 22:00. |
 | `P1_G1R_REL_p180_U4_Mm_RL` | 180 | 273.8° (W) | queued locally |
 
 The HPC handover was dropped on 22 Dec: Kaya offers only Abaqus 2024 and 2025, which no longer include Abaqus/CFD (see the compatibility test below). Everything runs on the local workstation.
