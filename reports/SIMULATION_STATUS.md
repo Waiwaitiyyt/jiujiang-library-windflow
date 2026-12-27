@@ -38,7 +38,7 @@ All cases use the Mm mesh, 1000 iterations and field output every 10. The decks 
 | `P1_G1R_REL_p030_U4_Mm_RL` | +30 | 123.8° (SE) | done 23 Dec 13:40 (20 cpus). The first 16-cpu attempt deadlocked; its files are in `cases/<id>/failed_cpus16_20261222/` (not in git). |
 | `P1_G1R_REL_m060_U4_Mm_RL` | −60 | 33.8° (NE) | done 24 Dec 21:31 (20 cpus) |
 | `P1_G1R_REL_p060_U4_Mm_RL` | +60 | 153.8° (SSE) | done 27 Dec 10:27 on the third attempt (20 cpus). Earlier attempts hung at iteration 126 (20 cpus) and iteration 452 (18 cpus); their files are in `failed_cpus20_20261225/` and `failed_cpus18_20261226_0208/`. |
-| `P1_G1R_REL_p180_U4_Mm_RL` | 180 | 273.8° (W) | started 27 Dec 10:33 on 18 cpus; that attempt hung after about 15 iterations and the watchdog caught it (`failed_cpus18_20261227_1107/`). Restarted on 20 cpus at 11:07; iteration 31 at 12:00. |
+| `P1_G1R_REL_p180_U4_Mm_RL` | 180 | 273.8° (W) | started 27 Dec 10:33 on 18 cpus; that attempt hung at iteration 11 and the watchdog caught it (`failed_cpus18_20261227_1107/`). Restarted on 20 cpus at 11:07; iteration 31 at 12:00. |
 
 The HPC handover was dropped on 22 Dec: Kaya offers only Abaqus 2024 and 2025, which no longer include Abaqus/CFD (see the compatibility test below). Everything runs on the local workstation.
 
