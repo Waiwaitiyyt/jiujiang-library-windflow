@@ -19,6 +19,7 @@ K = Uh/U10, area-mean over each patch. The statistics are window statistics over
 | `P1_G1R_REL_p030_U4_Mm_RL` | Mm | +30 (123.8°, SE) | −0.533 (−0.526) | −0.56 | −0.26 | frontage in the library's own lee; slow oscillation, period about 180 iterations | `results/P1_G1R_REL_p030_U4_Mm_RL_monitor/NOTES.md` |
 | `P1_G1R_REL_m060_U4_Mm_RL` | Mm | −60 (33.8°, NE) | −0.046 (−0.048) | −0.08 to −0.22 | −0.05 | nearly steady; the frontage is the library's windward face, so both kerbs are calm (K ≈ 0.4) | `results/P1_G1R_REL_m060_U4_Mm_RL_monitor/NOTES.md` |
 | `P1_G1R_REL_p060_U4_Mm_RL` | Mm | +60 (153.8°, SSE) | −0.112 (−0.115) | −0.28 to −0.39 | −0.05 | unsteady and not converged; the whole street is sheltered (K 0.3–0.45) and the frontage is in the library's wake | `results/P1_G1R_REL_p060_U4_Mm_RL_monitor/NOTES.md` |
+| `P1_G1R_REL_p180_U4_Mm_RL` | Mm | 180 (273.8°, W) | −0.480 (−0.486) | −0.26 to −0.36 | −0.43 | steady street jet on the north side; frontage in the lee of the upwind row | `results/P1_G1R_REL_p180_U4_Mm_RL_monitor/NOTES.md` |
 
 **Mesh study at δ = 0 (Mc, Mm, Mf)**
 - ΔK(1.5 m) is not mesh-independent: it oscillates with refinement and changes sign. The spread across the three meshes is ±0.06, which is used as the numerical band.
@@ -29,16 +30,26 @@ K = Uh/U10, area-mean over each patch. The statistics are window statistics over
 
 **Ground roughness.** The upstream terrain roughness is emulated with a momentum sink in the lowest cells. Its depth was calibrated with P0 for each mesh level: Mc 1.06 m, Mm 0.70 m, Mf 0.47 m. All three P0 cases pass.
 
-## Direction screen (P2): remaining cases
+## Direction screen (P2): result
+
+The screen is complete; the summary is in `results/P2_direction_screen/NOTES.md`, with a figure.
+
+- **No direction meets the rule ΔK(1.5 m) > +0.06.** The closest are δ = 0 (Mm +0.060, Mf +0.005) and δ = −30 (+0.051, steady).
+- In the easterly sector, ENE to E, the library side is clearly faster from 5 m up, by +0.14 to +0.31.
+- Every other direction makes the opposite side faster.
+
+The proposed P3 directions are δ = −30 (closest to reproducing the excess) and δ = +30 (clearly not). Both are awaiting the user's decision.
+
+## Direction screen (P2): cases
 
 All cases use the Mm mesh, 1000 iterations and field output every 10. The decks are about 0.55–0.68 GB each, about 5.2–5.4 M cells. Each case needs about 40 GB of RAM and takes about 36 h on 16–20 cores of the local workstation (≈127 s per iteration). The ODB is about 14 GB.
 
-| Case id | δ | Wind from (true) | State on 27 Dec 12:00 |
+| Case id | δ | Wind from (true) | State on 28 Dec 18:15 |
 |---|---|---|---|
 | `P1_G1R_REL_p030_U4_Mm_RL` | +30 | 123.8° (SE) | done 23 Dec 13:40 (20 cpus). The first 16-cpu attempt deadlocked; its files are in `cases/<id>/failed_cpus16_20261222/` (not in git). |
 | `P1_G1R_REL_m060_U4_Mm_RL` | −60 | 33.8° (NE) | done 24 Dec 21:31 (20 cpus) |
 | `P1_G1R_REL_p060_U4_Mm_RL` | +60 | 153.8° (SSE) | done 27 Dec 10:27 on the third attempt (20 cpus). Earlier attempts hung at iteration 126 (20 cpus) and iteration 452 (18 cpus); their files are in `failed_cpus20_20261225/` and `failed_cpus18_20261226_0208/`. |
-| `P1_G1R_REL_p180_U4_Mm_RL` | 180 | 273.8° (W) | started 27 Dec 10:33 on 18 cpus; that attempt hung at iteration 11 and the watchdog caught it (`failed_cpus18_20261227_1107/`). Restarted on 20 cpus at 11:07; iteration 31 at 12:00. |
+| `P1_G1R_REL_p180_U4_Mm_RL` | 180 | 273.8° (W) | done 28 Dec 15:43 on the second attempt (20 cpus). The first attempt (18 cpus) hung at iteration 11; its files are in `failed_cpus18_20261227_1107/`. |
 
 The HPC handover was dropped on 22 Dec: Kaya offers only Abaqus 2024 and 2025, which no longer include Abaqus/CFD (see the compatibility test below). Everything runs on the local workstation.
 
