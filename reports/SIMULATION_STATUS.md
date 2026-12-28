@@ -38,7 +38,23 @@ The screen is complete; the summary is in `results/P2_direction_screen/NOTES.md`
 - In the easterly sector, ENE to E, the library side is clearly faster from 5 m up, by +0.14 to +0.31.
 - Every other direction makes the opposite side faster.
 
-The proposed P3 directions are δ = −30 (closest to reproducing the excess) and δ = +30 (clearly not). Both are awaiting the user's decision.
+**User decisions (28 Dec):**
+- P3 uses δ = −30 (closest to reproducing the excess) and δ = +30 (clearly not).
+- Before P3, δ = −30 is checked on Mf.
+- The failed_* folders were deleted (10.6 GB).
+
+## Mesh check at δ = −30 (running)
+
+With the standard core box, Mf at δ = −30 would be 10.5 M cells and about 62–80 GB of RAM, which does not fit in 64 GB. The cause is that the rotated `core_local` rectangle has a bounding box of about 110,000 m², against 58,000 m² at δ = 0.
+
+`build --core key` (config `core_key`) instead uses a wind-aligned core box around the library, the corner tower T11519 and all five patches, plus 15 m. That box is about 59,000 m² for any direction. Mm and Mf are both rerun with this box, so the comparison is a clean refinement. Both save every 20 iterations, which is enough for the steady δ = −30 flow and keeps the ODBs to about 6 and 11 GB.
+
+| Case | Cells | State |
+|---|---|---|
+| `P1_G1R_REL_m030_U4_Mm_RL_KB` | 4.24 M | started 28 Dec 19:13 on 16 cpus (queue with watchdog) |
+| `P1_G1R_REL_m030_U4_Mf_RL_KB` | 7.77 M | queued after Mm; about 55 h |
+
+Comparing `_Mm_RL` (standard box) with `_Mm_RL_KB` also shows how sensitive the result is to the size of the refinement box.
 
 ## Direction screen (P2): cases
 

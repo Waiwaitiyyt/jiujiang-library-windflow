@@ -97,10 +97,20 @@ def build(args):
     S = [p[0] for poly in sn for p in poly]
     N = [p[1] for poly in sn for p in poly]
     # region boxes mapped to (s, n): core rectangle and the radius block
-    cx0, cx1, cy0, cy1 = mcfg["core_local"]
-    corners = [to_wind_frame(x, y, v) for x, y in ((cx0, cy0), (cx1, cy0), (cx1, cy1), (cx0, cy1))]
-    core_s = (min(c[0] for c in corners), max(c[0] for c in corners))
-    core_n = (min(c[1] for c in corners), max(c[1] for c in corners))
+    if args.core == "key":
+        # wind-aligned box around the key features only, so the core area does not grow with rotation
+        kc = mcfg["core_key"]
+        keep = set(kc["buildings"])
+        corners = [p for poly, b in zip(sn, blds) if b["id"] in keep for p in poly]
+        for x0, x1, y0, y1 in site["patches_xy_minmax"].values():
+            corners += [to_wind_frame(x, y, v) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
+        mk = kc["margin_m"]
+    else:
+        cx0, cx1, cy0, cy1 = mcfg["core_local"]
+        corners = [to_wind_frame(x, y, v) for x, y in ((cx0, cy0), (cx1, cy0), (cx1, cy1), (cx0, cy1))]
+        mk = 0.0
+    core_s = (min(c[0] for c in corners) - mk, max(c[0] for c in corners) + mk)
+    core_n = (min(c[1] for c in corners) - mk, max(c[1] for c in corners) + mk)
     R = mcfg["block_radius_m"]
     m = mcfg["block_margin_m"]
     inner = [p for poly, b in zip(sn, blds) for p in poly
@@ -219,6 +229,7 @@ def build(args):
             "H_m": H, "domain_s": [s_lo, s_hi], "domain_n": [float(ys[0]), float(ys[-1])], "z_top": z_top,
             "cells_total": int(nx * ny * nz), "cells_fluid": int(fluid.sum()), "grid": [nx, ny, nz],
             "dx_min": float(np.diff(xs).min()), "dy_min": float(np.diff(ys).min()), "dz_min": float(np.diff(zs).min()),
+            "core_region": args.core, "core_s": [round(core_s[0], 2), round(core_s[1], 2)], "core_n": [round(core_n[0], 2), round(core_n[1], 2)],
             "u_star": us, "U_top": Utop, "Cmu_model": cmu, "rough_layer_BX": bx, "rough_cells": int(rough.sum()),
             "notes": ["RNG k-eps (Abaqus/CFD has no standard k-eps); k = u*^2/sqrt(Cmu_RNG)",
                       "smooth walls: Abaqus/CFD 6.14 has no rough-wall function (z0 only enters via the inlet profile)",
@@ -610,6 +621,9 @@ def main():
     b.add_argument("--no-rough", action="store_true", help="omit the unresolved-roughness momentum sink")
     b.add_argument("--rough-h", type=float, default=None, help="override rough_layer.h_m")
     b.add_argument("--tag", default="", help="suffix for the case id (sensitivity variants)")
+    b.add_argument("--core", choices=("box", "key"), default="box",
+                   help="core refinement region: 'box' = core_local rectangle (its bounding box grows with rotation), "
+                        "'key' = wind-aligned box around core_key buildings and all patches")
     b.add_argument("--init-from", default="", help="warm start from this case's final fields (identical mesh required)")
     b.add_argument("--iters", type=int, default=None, help="override max iterations")
     b.add_argument("--init-fields", default="", help="fields file suffix of the init case, e.g. _fields_f0360.npz")

@@ -66,6 +66,11 @@
     -70,
     195
   ],
+  "core_key": {
+    "buildings": ["LIB", "T11519"],
+    "margin_m": 15,
+    "note": "build --core key: wind-aligned core box around the library, the 中基学府 corner tower T11519 and all five patches, plus margin. Its area is about 59,000 m2 for any direction, against 110,000 m2 for the rotated core_local box at delta = +-30, so Mf fits in 64 GB of RAM. Added 2026-12-28 for the delta = -30 Mm/Mf check."
+  },
   "block_margin_m": 15,
   "block_radius_m": 320,
   "domain_H_rule": "tallest explicit building",
