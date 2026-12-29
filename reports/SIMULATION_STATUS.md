@@ -51,10 +51,10 @@ With the standard core box, Mf at δ = −30 would be 10.5 M cells and about 62�
 
 | Case | Cells | State |
 |---|---|---|
-| `P1_G1R_REL_m030_U4_Mm_RL_KB` | 4.24 M | started 28 Dec 19:13 on 16 cpus (queue with watchdog) |
-| `P1_G1R_REL_m030_U4_Mf_RL_KB` | 7.77 M | queued after Mm; about 55 h |
+| `P1_G1R_REL_m030_U4_Mm_RL_KB` | 4.24 M | done 30 Dec 01:39. ΔK(1.5 m) is **−0.083**, against +0.051 with the standard box: the sign flips. ΔK at 5–15 m is +0.15 to +0.27 (standard box +0.19 to +0.31). See `results/P1_G1R_REL_m030_U4_Mm_RL_KB_monitor/NOTES.md`. |
+| `P1_G1R_REL_m030_U4_Mf_RL_KB` | 7.77 M | started 30 Dec 01:42 on 16 cpus; uses 52.8 GB of RAM; about 55 h |
 
-Comparing `_Mm_RL` (standard box) with `_Mm_RL_KB` also shows how sensitive the result is to the size of the refinement box.
+**Finding (30 Dec): the refinement-region extent matters at pedestrian level.** The key box resolves only about 64 m of the upstream street fetch at 2 m, against about 134 m for the standard box. With that change alone, L_front at 1.5 m drops from 0.985 to 0.846 and ΔK(1.5 m) flips from +0.05 to −0.08. O_across, F_edge and the aloft results barely change. At δ = −30, the pedestrian-level kerb difference is therefore not resolved by these meshes; the 5–15 m result is robust.
 
 ## Direction screen (P2): cases
 
