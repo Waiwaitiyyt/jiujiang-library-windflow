@@ -71,6 +71,34 @@ With the standard core box, Mf at δ = −30 would be 10.5 M cells and about 62�
   - The library side is faster than the opposite kerb at 5–15 m, by +0.15 to +0.31.
   - ΔK_F is greater than 0 in every run.
 
+## Ablation (P3/P4): setup, 1 Jan 2027
+
+**User decisions.**
+- P3/P4 run on Mm with the standard core box at δ = −30 and δ = +30.
+- The variants are REF, LOW, REMOVE, OPEN_OPP and COMBINED. BASE is the existing `P1_G1R_REL_m030_U4_Mm_RL` and `P1_G1R_REL_p030_U4_Mm_RL`.
+- The comparisons focus on the robust measures:
+  - ΔK at 5–15 m;
+  - K at O_across and F_edge;
+  - ΔK_F.
+- ΔK(1.5 m) is reported with a ±0.1 uncertainty.
+- The superseded ODBs were deleted (27 GB): the three Mc runs and the −30 key-box Mm and Mf runs. Their extracted data are kept.
+
+**Implementation.**
+
+`build --variant X` changes only the solid mask. The grid, refinement boxes and roughness-sink zone stay those of BASE, as the task book requires: "移除建筑后不要同步取消原位置加密". The groups (config `ablation_variants`) are:
+
+| Variant | Change |
+|---|---|
+| REF | all explicit solids removed |
+| LOW | towers T11513/T11514/B0067/T11517/T11519 lowered to the library height (24 m), footprints unchanged |
+| REMOVE | towers removed |
+| OPEN_OPP | opposite group B0099/B0100/B0105/B0110/CAMPUS_E removed |
+| COMBINED | towers and opposite group removed |
+
+TREE is deferred: there are no canopy data.
+
+`--lean-output` writes V every `--out-freq` iterations only for the MONITOR element set (the patch stencils, from `monitor_elset.inp`), and the full field set at the last iteration. This keeps each ODB to a few hundred MB, so ten runs fit on the disk.
+
 ## Direction screen (P2): cases
 
 All cases use the Mm mesh, 1000 iterations and field output every 10. The decks are about 0.55–0.68 GB each, about 5.2–5.4 M cells. Each case needs about 40 GB of RAM and takes about 36 h on 16–20 cores of the local workstation (≈127 s per iteration). The ODB is about 14 GB.

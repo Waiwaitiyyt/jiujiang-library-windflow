@@ -47,7 +47,10 @@ def bulk(name):
     for blk in fo.bulkDataBlocks:
         labels.append(np.array(blk.elementLabels))
         data.append(np.array(blk.data))
-    return np.concatenate(labels), np.concatenate(data)
+    labels, data = np.concatenate(labels), np.concatenate(data)
+    # a lean-output deck writes V twice at the last iteration (MONITOR set and all elements)
+    labels, first = np.unique(labels, return_index=True)
+    return labels, data[first]
 
 
 lab, v = bulk("V")

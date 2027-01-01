@@ -81,6 +81,30 @@ def z_grid(top, lv, growth):
     return np.concatenate([[0.0], np.cumsum(sizes)])
 
 
+# ---------------------------------------------------------------- ablation variants
+def ablation_variant(sn, blds, name, mcfg):
+    """(wind-frame polygon, building) pairs of the solids present in variant `name`.
+
+    Task book P3/P4: remove whole groups, or lower a group to the library height with
+    footprints unchanged. Buildings are selected by their `group` in site_g1.json."""
+    if name == "BASE":
+        return list(zip(sn, blds))
+    spec = mcfg["ablation_variants"][name]
+    drop = set(spec.get("remove_groups", []))
+    low = set(spec.get("lower_groups", []))
+    h_lib = next(b["h"] for b in blds if b["group"] == "library")
+    out = []
+    for poly, b in zip(sn, blds):
+        if b["group"] in drop:
+            continue
+        if b["group"] in low and b["h"] > h_lib:
+            b = dict(b, h=h_lib)
+            if "upper" in b and b["shoulder"] >= h_lib:
+                b = {k: v for k, v in b.items() if k not in ("upper", "shoulder")}
+        out.append((poly, b))
+    return out
+
+
 # ---------------------------------------------------------------- build
 def build(args):
     mcfg = load("config", "abaqus_mesh.json")
@@ -155,7 +179,9 @@ def build(args):
         # vertical extent follows windlib.geometry.building_solid: decks/lintels
         # occupy z0 <= z < h (open underneath); a stepped building is the base
         # footprint up to `shoulder` plus the `upper` footprint up to h
-        for poly, b in zip(sn, blds):
+        # ablation variants change only the solid mask; grid, refinement boxes and the
+        # roughness-sink zone above were derived from the full BASE geometry
+        for poly, b in ablation_variant(sn, blds, args.variant, mcfg):
             z_lo = b.get("z0", 0.0)
             if "upper" in b:
                 upper_sn = [to_wind_frame(x, y, v) for x, y in b["upper"]]
@@ -174,6 +200,8 @@ def build(args):
         return
 
     geo_tag = {"G1_reviewed": "G1R", "G1_cmab_osm": "G1"}.get(site["model"], site["model"])
+    if args.variant != "BASE":
+        geo_tag += "_" + args.variant
     case_id = "%s_%s_%s_U%s_%s%s" % (args.case, geo_tag, relative_case_tag(delta), ("%g" % a["Uref_m_s"]).replace(".", "p"), args.level, "" if args.no_rough else "_RL") + (("_" + args.tag) if args.tag else "")
     d = path("cases", case_id)
     if os.path.exists(d) and any(f.endswith((".odb", ".sta", ".msg", ".npz")) and not f == "grid.npz" for f in os.listdir(d)):
@@ -221,7 +249,7 @@ def build(args):
                 "TURBKE": dict(zip(sf["labels_k"].tolist(), sf["TURBKE"].tolist())),
                 "TURBEPS": dict(zip(sf["labels_e"].tolist(), sf["TURBEPS"].tolist()))}
     write_inp(os.path.join(d, case_id + ".inp"), case_id, xs, ys, zs, fluid, U, k, eps, Utop, flow, mcfg, args.case, rough, bx,
-              init=init, iters=args.iters, out_freq=args.out_freq)
+              init=init, iters=args.iters, out_freq=args.out_freq, lean=args.lean_output)
     np.savez_compressed(os.path.join(d, "grid.npz"), xs=xs, ys=ys, zs=zs, solid=solid)
     meta = {"case_id": case_id, "case": args.case, "level": args.level, "delta_deg": delta, "flow_vector_local": v,
             "beta_deg_true": site["axis_x_azimuth_deg_true"],
@@ -231,12 +259,19 @@ def build(args):
             "dx_min": float(np.diff(xs).min()), "dy_min": float(np.diff(ys).min()), "dz_min": float(np.diff(zs).min()),
             "core_region": args.core, "core_s": [round(core_s[0], 2), round(core_s[1], 2)], "core_n": [round(core_n[0], 2), round(core_n[1], 2)],
             "u_star": us, "U_top": Utop, "Cmu_model": cmu, "rough_layer_BX": bx, "rough_cells": int(rough.sum()),
+            "variant": args.variant, "lean_output": bool(args.lean_output),
             "notes": ["RNG k-eps (Abaqus/CFD has no standard k-eps); k = u*^2/sqrt(Cmu_RNG)",
                       "smooth walls: Abaqus/CFD 6.14 has no rough-wall function (z0 only enters via the inlet profile)",
                       "top: prescribed U(z_top) and zero vertical velocity; sides: symmetry (zero normal velocity)",
                       "P0 uses a 40 m wide, 4-cell slab with symmetry sides: same streamwise and vertical grid as P1"]}
     with open(os.path.join(d, "case_meta.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, indent=1)
+    if args.lean_output:
+        # the deck *Includes this elset; the same labels serve abaqus_odb_extract.py ... monitor
+        labels = sorted({lab for pts in patch_stencils(case_id).values() for p in pts if p for lab, _ in p})
+        np.save(os.path.join(d, "monitor_labels.npy"), np.array(labels, dtype=np.int64))
+        with open(os.path.join(d, "monitor_elset.inp"), "w") as f:
+            f.write("*Elset, elset=MONITOR\n" + _fmt_ids(np.array(labels)))
     print(json.dumps({k_: meta[k_] for k_ in ("case_id", "cells_total", "cells_fluid", "grid", "dx_min", "dz_min", "z_top", "wind_from_true_deg")}, indent=1))
 
 
@@ -245,7 +280,8 @@ def _fmt_ids(ids, per=16):
     return "\n".join(", ".join(str(i) for i in ids[j:j + per]) for j in range(0, len(ids), per)) + "\n"
 
 
-def write_inp(fn, case_id, xs, ys, zs, fluid, U, k, eps, Utop, flow, mcfg, case, rough, bx, init=None, iters=None, out_freq=None):
+def write_inp(fn, case_id, xs, ys, zs, fluid, U, k, eps, Utop, flow, mcfg, case, rough, bx, init=None, iters=None, out_freq=None,
+              lean=False):
     nx, ny, nz = fluid.shape
     sol = mcfg["solver"]
     NX1, NY1 = nx + 1, ny + 1
@@ -280,6 +316,8 @@ def write_inp(fn, case_id, xs, ys, zs, fluid, U, k, eps, Utop, flow, mcfg, case,
             f.write(_fmt_ids(eid[K == kk]))
         if rough.any():
             f.write("*Elset, elset=ROUGH\n" + _fmt_ids(eid[rough[I, J, K]]))
+        if lean:
+            f.write("*Include, input=monitor_elset.inp\n")
 
         solid = ~fluid
 
@@ -363,7 +401,13 @@ def write_inp(fn, case_id, xs, ys, zs, fluid, U, k, eps, Utop, flow, mcfg, case,
         f.write("SIDES, VELY, 0.\n")
         f.write("OUTLET, P, 0.\n")
         f.write("*Restart, write, frequency=0\n")
-        f.write("*Output, field, frequency=%d\n*Element Output\nV, TURBKE, TURBEPS, TURBNU\n*Node Output\nPRESSURE\n" % (out_freq or sol["output_frequency"]))
+        if lean:
+            # velocity at the monitor stencils only (elset from monitor_elset.inp); the full set once, at the last iteration
+            f.write("*Output, field, frequency=%d\n*Element Output, elset=MONITOR\nV\n" % (out_freq or sol["output_frequency"]))
+            f.write("*Output, field, frequency=%d\n*Element Output\nV, TURBKE, TURBEPS, TURBNU\n*Node Output\nPRESSURE\n"
+                    % (iters or sol["max_iterations"][case]))
+        else:
+            f.write("*Output, field, frequency=%d\n*Element Output\nV, TURBKE, TURBEPS, TURBNU\n*Node Output\nPRESSURE\n" % (out_freq or sol["output_frequency"]))
         f.write("*Output, history, frequency=10\n*Surface Output, surface=INLET\nMASSFLOW\n*Surface Output, surface=OUTLET\nMASSFLOW\n")
         f.write("*Surface Output, surface=TOP\nMASSFLOW\n")
         f.write("*End Step\n")
@@ -621,6 +665,9 @@ def main():
     b.add_argument("--no-rough", action="store_true", help="omit the unresolved-roughness momentum sink")
     b.add_argument("--rough-h", type=float, default=None, help="override rough_layer.h_m")
     b.add_argument("--tag", default="", help="suffix for the case id (sensitivity variants)")
+    b.add_argument("--variant", default="BASE", help="P3/P4 ablation geometry from config ablation_variants (BASE = reviewed G1)")
+    b.add_argument("--lean-output", action="store_true",
+                   help="write only V every --out-freq iterations and the full field set at the last iteration")
     b.add_argument("--core", choices=("box", "key"), default="box",
                    help="core refinement region: 'box' = core_local rectangle (its bounding box grows with rotation), "
                         "'key' = wind-aligned box around core_key buildings and all patches")

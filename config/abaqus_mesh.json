@@ -71,6 +71,14 @@
     "margin_m": 15,
     "note": "build --core key: wind-aligned core box around the library, the 中基学府 corner tower T11519 and all five patches, plus margin. Its area is about 59,000 m2 for any direction, against 110,000 m2 for the rotated core_local box at delta = +-30, so Mf fits in 64 GB of RAM. Added 2026-12-28 for the delta = -30 Mm/Mf check."
   },
+  "ablation_variants": {
+    "REF": {"remove_groups": ["library", "context", "towers", "opposite", "bridge"]},
+    "LOW": {"lower_groups": ["towers"]},
+    "REMOVE": {"remove_groups": ["towers"]},
+    "OPEN_OPP": {"remove_groups": ["opposite"]},
+    "COMBINED": {"remove_groups": ["towers", "opposite"]},
+    "note": "Task book P3/P4 on G1R (group ids in geometry/g1_report.md): towers = T11513, T11514, B0067, T11517, T11519; opposite = B0099, B0100, B0105, B0110, CAMPUS_E. LOW lowers the towers to the library height (24 m) with footprints unchanged. REF removes every explicit solid. Only the solid mask changes: the grid, refinement boxes and roughness-sink zone stay those of BASE, so the ground inside the explicit block stays smooth, as in BASE. TREE is deferred: there are no canopy data."
+  },
   "block_margin_m": 15,
   "block_radius_m": 320,
   "domain_H_rule": "tallest explicit building",
