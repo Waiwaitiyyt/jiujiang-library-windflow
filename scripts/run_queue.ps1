@@ -6,16 +6,18 @@
 # after which the other ranks wait forever. If run.log shows a PETSC ERROR and the .sta has
 # not changed for -StallMinutes, the case is killed, its outputs are moved to failed_*, and it
 # is restarted from scratch with the next cpu count in -Cpus (the crash depends on the partition).
+# A run whose solver exits with an error is retried the same way.
 param(
     [Parameter(Mandatory = $true)][string[]]$CaseIds,
     [string[]]$Cpus = @('16'),
     [int]$MinFreeGB = 20,
     [int]$StallMinutes = 10,
-    # wait until no solver and no other case wrapper is running, instead of stopping
+    # wait until no solver and no other case wrapper is running, instead of stopping; a case that
+    # is already running is watched meanwhile and, if it hangs, killed and queued first
     [switch]$WaitForIdle
 )
 # pwsh -File passes "a,b,c" as one string
-$CaseIds = $CaseIds | ForEach-Object { $_ -split ',' } | Where-Object { $_ }
+$CaseIds = @($CaseIds | ForEach-Object { $_ -split ',' } | Where-Object { $_ })
 $CpuList = @($Cpus | ForEach-Object { $_ -split ',' } | Where-Object { $_ } | ForEach-Object { [int]$_ })
 $root = Split-Path -Parent $PSScriptRoot
 $log = Join-Path $root "cases\queue.log"
@@ -29,6 +31,15 @@ function Stop-Case($id) {
     Start-Sleep 10
 }
 
+function Move-Failed($dir, $id, $label) {
+    # keep the build inputs (deck, grid, meta and the monitor element set it includes)
+    $keep = 'case_meta.json', 'grid.npz', "$id.inp", 'monitor_elset.inp', 'monitor_labels.npy'
+    $failed = Join-Path $dir ("failed_{0}_{1}" -f $label, (Get-Date -Format 'yyyyMMdd_HHmm'))
+    New-Item -ItemType Directory $failed | Out-Null
+    Get-ChildItem $dir -File | Where-Object { $_.Name -notin $keep } | Move-Item -Destination $failed
+    return (Split-Path -Leaf $failed)
+}
+
 function Test-Hung($dir, $id) {
     $runlog = Join-Path $dir "run.log"
     $sta = Join-Path $dir "$id.sta"
@@ -39,9 +50,20 @@ function Test-Hung($dir, $id) {
 
 if ($WaitForIdle) {
     Note "queue waiting for the running case to finish"
-    while ((Get-Process SMACfdMain -ErrorAction SilentlyContinue) -or
-           (Get-CimInstance Win32_Process -Filter "Name='pwsh.exe'" | Where-Object { $_.CommandLine -match 'run_abaqus_case\.ps1' })) {
-        Start-Sleep 60
+    while ($true) {
+        $w = Get-CimInstance Win32_Process -Filter "Name='pwsh.exe'" | Where-Object { $_.CommandLine -match 'run_abaqus_case\.ps1' } | Select-Object -First 1
+        if (-not $w -and -not (Get-Process SMACfdMain -ErrorAction SilentlyContinue)) { break }
+        if ($w -and $w.CommandLine -match '-CaseId\s+(\S+)') {
+            $rid = $Matches[1]
+            $rdir = Join-Path $root "cases\$rid"
+            if (Test-Hung $rdir $rid) {
+                Stop-Case $rid
+                $f = Move-Failed $rdir $rid 'adopted'
+                Note "HUNG $rid (running before this queue started): killed, outputs moved to $f; queued first"
+                $CaseIds = @($rid) + @($CaseIds | Where-Object { $_ -ne $rid })
+            }
+        }
+        Start-Sleep 120
     }
 }
 Note "queue start: $($CaseIds -join ', ') (cpus $($CpuList -join '/'))"
@@ -64,17 +86,20 @@ foreach ($id in $CaseIds) {
         }
         if ($hung) {
             Stop-Case $id
-            $failed = Join-Path $dir ("failed_cpus{0}_{1}" -f $n, (Get-Date -Format 'yyyyMMdd_HHmm'))
-            New-Item -ItemType Directory $failed | Out-Null
-            Get-ChildItem $dir -File | Where-Object { $_.Name -notin 'case_meta.json', 'grid.npz', "$id.inp" } | Move-Item -Destination $failed
-            Note "HUNG $id on $n cpus (PETSC ERROR, .sta stale > $StallMinutes min): killed, outputs moved to $(Split-Path -Leaf $failed)"
+            $f = Move-Failed $dir $id "cpus$n"
+            Note "HUNG $id on $n cpus (PETSC ERROR, .sta stale > $StallMinutes min): killed, outputs moved to $f"
             continue
         }
         $sum = Join-Path $dir "run_summary.txt"
         $exit = if (Test-Path $sum) { (Select-String -Path $sum -Pattern 'solver exit=\S+' | Select-Object -First 1).Matches.Value } else { "no run_summary" }
+        if ($exit -ne 'solver exit=0') {
+            $f = Move-Failed $dir $id "cpus$n"
+            Note "FAILED $id on $n cpus ($exit): outputs moved to $f"
+            continue
+        }
         Note "done $id ($exit)"
         $done = $true
     }
-    if (-not $done) { Note "GIVE UP on ${id}: every cpu count in the list hung"; Note "queue end"; exit 1 }
+    if (-not $done) { Note "GIVE UP on ${id}: every cpu count in the list failed"; Note "queue end"; exit 1 }
 }
 Note "queue end"
